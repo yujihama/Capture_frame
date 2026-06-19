@@ -1,0 +1,21 @@
+{
+  "references": [
+    {
+      "evidence_id": "KPI-001",
+      "file": "audit_summary.pdf",
+      "page": 1,
+      "description": "6月Administrationの達成率と承認ステータス",
+      "capture_instruction": "KPI表で June / Administration / 103.2% / Approved の行を示す",
+      "tags": ["KPI", "PDF", "承認"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "CSV-001",
+      "file": "sales_evidence.csv",
+      "description": "SalesかつApprovedのRevenue合計",
+      "capture_instruction": "Department = Sales、Status = Approved の行を抽出し、Revenue合計の根拠を示す",
+      "tags": ["CSV", "売上", "フィルタ"],
+      "priority": "high"
+    }
+  ]
+}

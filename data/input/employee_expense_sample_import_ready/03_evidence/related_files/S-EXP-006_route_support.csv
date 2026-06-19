@@ -1,0 +1,4 @@
+﻿Segment,Start,End,SupportedMiles,ClaimedMiles,Rate,CalculatedSupportedAmount,ClaimedAmount
+Outbound,Home office,DesertCare customer site,41,60,0.67,27.47,40.20
+Return,DesertCare customer site,Home office,41,60,0.67,27.47,40.20
+Total,,,82,120,0.67,54.94,80.40

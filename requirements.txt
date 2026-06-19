@@ -1,0 +1,9 @@
+langchain
+langchain-openai
+numpy
+opencv-python
+openpyxl
+pillow
+pydantic
+pymupdf
+python-dotenv

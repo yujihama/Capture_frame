@@ -1,0 +1,9 @@
+﻿attribute_id,attribute_name,requirement,evidence_sources
+ATTR-01,Trace sample to Concur export,"Report ID, Entry ID, employee, expense type, transaction date, vendor, and amount in the workpaper agree to the Concur export and Concur report.",Concur export; Concur report
+ATTR-02,Report status and payment status,Expense report status is Approved and payment status is Paid or Scheduled for payment before audit conclusion.,Concur export; Concur report approval section
+ATTR-03,Business purpose,"Business purpose is specific enough to identify the business activity, customer/project, or event.",Concur report; related event support when applicable
+ATTR-04,Receipt and amount support,"Required receipt or supporting file is present and supports vendor, transaction date, and reimbursed amount.",Concur report attachments; receipt or invoice
+ATTR-05,Manager approval,Report is approved by an authorized manager after submission and before reimbursement; employee did not self-approve.,Concur report approval trail
+ATTR-06,Policy exception approval,Any stated policy exception is supported by documented exception approval from the required approver level.,Concur report exception flags; exception approval file
+ATTR-07,Duplicate expense check,"No duplicate expense exists for the same employee with the same or highly similar vendor, date, amount, and receipt number.",Concur export population; duplicate candidate support
+ATTR-08,Accounting classification,"Cost center, legal entity, project code, and allocation are reasonable for the employee and business purpose.",Concur export; Concur report allocation section

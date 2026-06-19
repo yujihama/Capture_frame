@@ -1,0 +1,3 @@
+﻿PopulationRowID,SampleID,ReportID,EmployeeID,EmployeeName,ExpenseEntryID,ExpenseType,TransactionDate,Vendor,TransactionAmount,BusinessPurpose
+POP-005,S-EXP-005,RPT-7805,E0188,Noah Patel,EXP-10005,Taxi/Rideshare,2026-04-20,CityRide,38.50,Airport transfer for Q2 planning workshop
+POP-009,,RPT-7812,E0188,Noah Patel,EXP-10011,Taxi/Rideshare,2026-04-20,CityRide,38.50,Airport transfer duplicate entered after receipt upload failed

@@ -1,0 +1,52 @@
+{
+  "common_attributes": [
+    {
+      "attribute_id": "ATTR-01",
+      "attribute_name": "Trace sample to Concur export",
+      "requirement": "Report ID, Entry ID, employee, expense type, transaction date, vendor, and amount in the workpaper agree to the Concur export and Concur report.",
+      "evidence_sources": "Concur export; Concur report"
+    },
+    {
+      "attribute_id": "ATTR-02",
+      "attribute_name": "Report status and payment status",
+      "requirement": "Expense report status is Approved and payment status is Paid or Scheduled for payment before audit conclusion.",
+      "evidence_sources": "Concur export; Concur report approval section"
+    },
+    {
+      "attribute_id": "ATTR-03",
+      "attribute_name": "Business purpose",
+      "requirement": "Business purpose is specific enough to identify the business activity, customer/project, or event.",
+      "evidence_sources": "Concur report; related event support when applicable"
+    },
+    {
+      "attribute_id": "ATTR-04",
+      "attribute_name": "Receipt and amount support",
+      "requirement": "Required receipt or supporting file is present and supports vendor, transaction date, and reimbursed amount.",
+      "evidence_sources": "Concur report attachments; receipt or invoice"
+    },
+    {
+      "attribute_id": "ATTR-05",
+      "attribute_name": "Manager approval",
+      "requirement": "Report is approved by an authorized manager after submission and before reimbursement; employee did not self-approve.",
+      "evidence_sources": "Concur report approval trail"
+    },
+    {
+      "attribute_id": "ATTR-06",
+      "attribute_name": "Policy exception approval",
+      "requirement": "Any stated policy exception is supported by documented exception approval from the required approver level.",
+      "evidence_sources": "Concur report exception flags; exception approval file"
+    },
+    {
+      "attribute_id": "ATTR-07",
+      "attribute_name": "Duplicate expense check",
+      "requirement": "No duplicate expense exists for the same employee with the same or highly similar vendor, date, amount, and receipt number.",
+      "evidence_sources": "Concur export population; duplicate candidate support"
+    },
+    {
+      "attribute_id": "ATTR-08",
+      "attribute_name": "Accounting classification",
+      "requirement": "Cost center, legal entity, project code, and allocation are reasonable for the employee and business purpose.",
+      "evidence_sources": "Concur export; Concur report allocation section"
+    }
+  ]
+}

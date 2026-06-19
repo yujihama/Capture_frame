@@ -1,0 +1,132 @@
+{
+  "expense_type_rules": [
+    {
+      "expense_type": "Airfare",
+      "rule_id": "AIR-01",
+      "rule_name": "Cabin class",
+      "requirement": "Economy or coach class is required unless VP approval is attached for business or first class.",
+      "threshold": "Business/first class requires VP approval",
+      "required_evidence": "Itinerary or e-ticket; approval memo if non-economy"
+    },
+    {
+      "expense_type": "Airfare",
+      "rule_id": "AIR-02",
+      "rule_name": "Itinerary support",
+      "requirement": "Itinerary must show traveler name, origin, destination, travel dates, ticket number, and total fare.",
+      "threshold": "All airfare claims",
+      "required_evidence": "Itinerary or e-ticket receipt"
+    },
+    {
+      "expense_type": "Hotel/Lodging",
+      "rule_id": "HOT-01",
+      "rule_name": "Nightly rate cap",
+      "requirement": "Nightly room rate excluding taxes must not exceed the applicable cap unless exception approval is attached.",
+      "threshold": "USD 250 domestic; USD 300 international",
+      "required_evidence": "Itemized folio; exception approval if over cap"
+    },
+    {
+      "expense_type": "Hotel/Lodging",
+      "rule_id": "HOT-02",
+      "rule_name": "Itemized folio",
+      "requirement": "Hotel folio must itemize room rate, taxes, and non-room charges.",
+      "threshold": "All lodging claims",
+      "required_evidence": "Hotel folio"
+    },
+    {
+      "expense_type": "Meal - Individual",
+      "rule_id": "MEAL-01",
+      "rule_name": "Daily individual meal cap",
+      "requirement": "Individual meal reimbursement must not exceed the daily cap.",
+      "threshold": "USD 60 per person per day",
+      "required_evidence": "Receipt if over USD 75; Concur report business purpose"
+    },
+    {
+      "expense_type": "Meal - Individual",
+      "rule_id": "MEAL-02",
+      "rule_name": "Receipt threshold",
+      "requirement": "Receipt is required for individual meals greater than USD 75.",
+      "threshold": "> USD 75",
+      "required_evidence": "Receipt when over threshold"
+    },
+    {
+      "expense_type": "Client Entertainment",
+      "rule_id": "ENT-01",
+      "rule_name": "Attendee list",
+      "requirement": "Attendee list must include attendee names, company, role, and business relationship.",
+      "threshold": "All client entertainment claims",
+      "required_evidence": "Attendee list or meeting invite"
+    },
+    {
+      "expense_type": "Client Entertainment",
+      "rule_id": "ENT-02",
+      "rule_name": "Itemized receipt",
+      "requirement": "Client entertainment requires an itemized receipt regardless of amount.",
+      "threshold": "All client entertainment claims",
+      "required_evidence": "Itemized restaurant receipt"
+    },
+    {
+      "expense_type": "Taxi/Rideshare",
+      "rule_id": "TAXI-01",
+      "rule_name": "Ride details",
+      "requirement": "Receipt must include date, vendor, amount, origin, destination, and business purpose.",
+      "threshold": "Receipt required for rides >= USD 25",
+      "required_evidence": "Rideshare receipt"
+    },
+    {
+      "expense_type": "Taxi/Rideshare",
+      "rule_id": "TAXI-02",
+      "rule_name": "Tip limit",
+      "requirement": "Tip must not exceed 20% of the fare unless documented reason is approved.",
+      "threshold": "Tip <= 20% of fare",
+      "required_evidence": "Rideshare receipt detail"
+    },
+    {
+      "expense_type": "Personal Car Mileage",
+      "rule_id": "MIL-01",
+      "rule_name": "Mileage rate",
+      "requirement": "Reimbursement amount equals approved miles multiplied by the current mileage rate.",
+      "threshold": "USD 0.67 per mile",
+      "required_evidence": "Concur mileage line; rate table"
+    },
+    {
+      "expense_type": "Personal Car Mileage",
+      "rule_id": "MIL-02",
+      "rule_name": "Route support",
+      "requirement": "Claimed miles must be supported by a route map or trip log.",
+      "threshold": "Claimed miles cannot exceed supported route distance without approval",
+      "required_evidence": "Route support or mileage log"
+    },
+    {
+      "expense_type": "Office Supplies/IT Equipment",
+      "rule_id": "IT-01",
+      "rule_name": "Procurement approval",
+      "requirement": "IT equipment over USD 500 requires procurement approval before purchase.",
+      "threshold": "> USD 500",
+      "required_evidence": "Receipt; procurement approval"
+    },
+    {
+      "expense_type": "Office Supplies/IT Equipment",
+      "rule_id": "IT-02",
+      "rule_name": "Business-use item",
+      "requirement": "Purchased item must be for business use and assigned to a company user or asset inventory.",
+      "threshold": "All IT equipment and office supply claims",
+      "required_evidence": "Receipt; asset or assignment note when applicable"
+    },
+    {
+      "expense_type": "Training/Conference",
+      "rule_id": "TRN-01",
+      "rule_name": "Preapproval",
+      "requirement": "Training or conference expense over USD 500 requires manager preapproval before registration.",
+      "threshold": "> USD 500",
+      "required_evidence": "Preapproval memo or learning request"
+    },
+    {
+      "expense_type": "Training/Conference",
+      "rule_id": "TRN-02",
+      "rule_name": "Agenda and attendance",
+      "requirement": "Agenda or registration confirmation must support business relevance and attendance.",
+      "threshold": "All training/conference claims",
+      "required_evidence": "Agenda, registration confirmation, or attendance certificate"
+    }
+  ]
+}

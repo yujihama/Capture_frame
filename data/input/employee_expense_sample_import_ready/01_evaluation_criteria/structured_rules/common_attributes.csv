@@ -1,0 +1,9 @@
+﻿attribute_id,attribute_name,requirement,evidence_sources
+ATTR-01,Trace sample to ExpenseFlow export,"Report ID, Entry ID, employee, expense type, transaction date, vendor, and amount in the workpaper agree to the ExpenseFlow export and ExpenseFlow report.",ExpenseFlow export; ExpenseFlow report
+ATTR-02,Report status and payment status,Expense report status is Approved and payment status is Paid or Scheduled for payment before audit conclusion.,ExpenseFlow export; ExpenseFlow report approval section
+ATTR-03,Business purpose,"Business purpose is specific enough to identify the business activity, customer/project, or event.",ExpenseFlow report; related event support when applicable
+ATTR-04,Receipt and amount support,"Required receipt or supporting file is present and supports vendor, transaction date, and reimbursed amount.",ExpenseFlow report attachments; receipt or invoice
+ATTR-05,Manager approval,Report is approved by an authorized manager after submission and before reimbursement; employee did not self-approve.,ExpenseFlow report approval trail
+ATTR-06,Policy exception approval,Any stated policy exception is supported by documented exception approval from the required approver level.,ExpenseFlow report exception flags; exception approval file
+ATTR-07,Duplicate expense check,"No duplicate expense exists for the same employee with the same or highly similar vendor, date, amount, and receipt number.",ExpenseFlow export population; duplicate candidate support
+ATTR-08,Accounting classification,"Cost center, legal entity, project code, and allocation are reasonable for the employee and business purpose.",ExpenseFlow export; ExpenseFlow report allocation section

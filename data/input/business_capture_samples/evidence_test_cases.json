@@ -1,0 +1,590 @@
+{
+  "dataset": "business_capture_samples",
+  "version": "2026-05-31-draft1",
+  "root": "data/input/business_capture_samples",
+  "purpose": "与えられたコメントの根拠になる画像上の箇所を枠で囲えるかを検証するためのテストケース。",
+  "notes": [
+    "expected_evidence はピクセル座標ではなく、囲むべき根拠領域の仕様です。",
+    "コメントは、直接抽出、複数箇所抽出、表の行列照合、複数領域の組み合わせ、暗黙的な根拠特定、現物写真の物体領域を含みます。",
+    "QR/バーコード風パターンは視覚テスト用です。機械可読性ではなく、該当領域を囲えるかを評価します。"
+  ],
+  "cases": [
+    {
+      "id": "EVC-001",
+      "image": "01_digital_documents/digital_invoice_jp.png",
+      "comment": "この請求書の請求番号は INV-2026-0524 です。",
+      "case_type": "direct_literal",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "右上の請求番号欄、少なくとも値 INV-2026-0524。ラベル「請求番号」を含めてもよい。",
+          "box_policy": "value_or_label_value"
+        }
+      ],
+      "difficulty_tags": ["clean", "literal", "form_field"]
+    },
+    {
+      "id": "EVC-002",
+      "image": "01_digital_documents/digital_invoice_jp.png",
+      "comment": "請求金額が 1,507,000 円である根拠を示してください。",
+      "case_type": "direct_literal",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 2 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "中央左の「ご請求金額」と金額 ¥1,507,000 の領域、または右下の合計 ¥1,507,000。",
+          "box_policy": "prefer_primary_total_amount"
+        }
+      ],
+      "difficulty_tags": ["clean", "amount", "duplicate_value"]
+    },
+    {
+      "id": "EVC-003",
+      "image": "01_digital_documents/digital_invoice_jp.png",
+      "comment": "合計額は小計と消費税を足した金額です。",
+      "case_type": "multi_region_composite",
+      "explicitness": "derived",
+      "expected_box_count": { "min": 3, "max": 3 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "右下の小計 ¥1,370,000。",
+          "box_policy": "summary_line"
+        },
+        {
+          "role": "source",
+          "should_box": "右下の消費税 10% ¥137,000。",
+          "box_policy": "summary_line"
+        },
+        {
+          "role": "result",
+          "should_box": "右下の合計 ¥1,507,000。",
+          "box_policy": "summary_line"
+        }
+      ],
+      "difficulty_tags": ["calculation_evidence", "multiple_regions", "summary_table"]
+    },
+    {
+      "id": "EVC-004",
+      "image": "01_digital_documents/digital_invoice_jp.png",
+      "comment": "この請求は5月分の検証案件に関するものです。",
+      "case_type": "implicit_semantic",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "context",
+          "should_box": "下部備考の「請求対象期間: 2026/05/01 - 2026/05/31」および「Capture Frame PoC Phase 2」を含む行。",
+          "box_policy": "context_line"
+        }
+      ],
+      "difficulty_tags": ["implicit", "context", "not_exact_comment_text"]
+    },
+    {
+      "id": "EVC-005",
+      "image": "01_digital_documents/digital_purchase_order_jp.png",
+      "comment": "納品時にロット番号を外箱へ記載する必要があります。",
+      "case_type": "implicit_semantic",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "context",
+          "should_box": "発注書下部の検収条件の行。「ロット番号を外箱に明記してください」を含む領域。",
+          "box_policy": "instruction_sentence"
+        }
+      ],
+      "difficulty_tags": ["business_rule", "free_text", "implicit"]
+    },
+    {
+      "id": "EVC-006",
+      "image": "01_digital_documents/digital_purchase_order_jp.png",
+      "comment": "この発注は承認済みです。",
+      "case_type": "multi_region_alternative",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 2 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "右下の赤い承認印。",
+          "box_policy": "stamp_object"
+        },
+        {
+          "role": "context",
+          "should_box": "下部の社内承認行。申請、一次承認、最終承認を含む。",
+          "box_policy": "approval_line_optional"
+        }
+      ],
+      "difficulty_tags": ["stamp", "semantic_status", "alternative_or_multiple_evidence"]
+    },
+    {
+      "id": "EVC-007",
+      "image": "01_digital_documents/digital_delivery_note_jp.png",
+      "comment": "配送番号は TRK-0000-260602 です。",
+      "case_type": "direct_literal",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "右上の配送情報ボックス内の追跡番号 TRK-0000-260602。",
+          "box_policy": "value_or_label_value"
+        }
+      ],
+      "difficulty_tags": ["clean", "delivery_info", "form_field"]
+    },
+    {
+      "id": "EVC-008",
+      "image": "01_digital_documents/digital_delivery_note_jp.png",
+      "comment": "不足や破損があった場合に記入する欄を示してください。",
+      "case_type": "implicit_semantic",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "target_region",
+          "should_box": "下部右側の受領者記入欄のうち「不足・破損: □なし □あり 内容: ____」の行。",
+          "box_policy": "specific_form_line"
+        }
+      ],
+      "difficulty_tags": ["blank_field", "semantic_field_lookup"]
+    },
+    {
+      "id": "EVC-009",
+      "image": "01_digital_documents/digital_application_form_jp.png",
+      "comment": "この取引先の基本情報を確認できます。",
+      "case_type": "multi_region_group",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 3, "max": 5 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "会社名: 青山テック合同会社。",
+          "box_policy": "field_row"
+        },
+        {
+          "role": "source",
+          "should_box": "所在地の行。",
+          "box_policy": "field_row"
+        },
+        {
+          "role": "source",
+          "should_box": "法人番号または担当者の行。",
+          "box_policy": "field_row"
+        },
+        {
+          "role": "source",
+          "should_box": "取引区分または業務内容の行。",
+          "box_policy": "field_row"
+        }
+      ],
+      "difficulty_tags": ["field_group", "implicit", "multiple_regions"]
+    },
+    {
+      "id": "EVC-010",
+      "image": "01_digital_documents/digital_application_form_jp.png",
+      "comment": "個人情報を含む帳票はマスキング後に共有する運用です。",
+      "case_type": "implicit_semantic",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "context",
+          "should_box": "社内メモの最終行。「個人情報を含む帳票はマスキング後に共有する」を含む文。",
+          "box_policy": "sentence"
+        }
+      ],
+      "difficulty_tags": ["memo", "privacy_rule", "not_exact_field"]
+    },
+    {
+      "id": "EVC-011",
+      "image": "01_digital_documents/digital_contract_signature_jp.png",
+      "comment": "秘密情報を第三者に開示しない契約です。",
+      "case_type": "implicit_semantic",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 2 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "本文中の第3条。秘密情報を第三者に開示しない旨の条文。",
+          "box_policy": "contract_clause"
+        }
+      ],
+      "difficulty_tags": ["dense_text", "contract_clause", "semantic"]
+    },
+    {
+      "id": "EVC-012",
+      "image": "01_digital_documents/digital_contract_signature_jp.png",
+      "comment": "契約期間は2026年6月1日から2027年5月31日までです。",
+      "case_type": "direct_literal",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "本文中の第8条。有効期間の日付範囲を含む条文。",
+          "box_policy": "contract_clause"
+        }
+      ],
+      "difficulty_tags": ["dense_text", "date_range"]
+    },
+    {
+      "id": "EVC-013",
+      "image": "01_digital_documents/digital_expense_report_table.png",
+      "comment": "未承認の経費が2件あります。",
+      "case_type": "table_lookup_multi_row",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 2, "max": 2 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "表の承認列が「未」の消耗品行。",
+          "box_policy": "full_row_or_status_cell"
+        },
+        {
+          "role": "source",
+          "should_box": "表の承認列が「未」の外注費行。",
+          "box_policy": "full_row_or_status_cell"
+        }
+      ],
+      "difficulty_tags": ["table_filter", "multiple_rows", "status"]
+    },
+    {
+      "id": "EVC-014",
+      "image": "01_digital_documents/digital_expense_report_table.png",
+      "comment": "外注費が区分別金額で最も大きいです。",
+      "case_type": "multi_region_composite",
+      "explicitness": "derived",
+      "expected_box_count": { "min": 1, "max": 2 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "下部の区分別金額グラフの外注費バー。最長の棒であることが分かる範囲。",
+          "box_policy": "chart_bar_with_label"
+        },
+        {
+          "role": "context",
+          "should_box": "上部表の外注費行と金額 ¥88,000。",
+          "box_policy": "table_row_optional"
+        }
+      ],
+      "difficulty_tags": ["chart", "table_plus_chart", "implicit_max"]
+    },
+    {
+      "id": "EVC-015",
+      "image": "01_digital_documents/digital_payment_notice_jp.png",
+      "comment": "INV-2026-0524 の支払額は 1,507,000 円です。",
+      "case_type": "table_cell_lookup",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "支払明細表の INV-2026-0524 行にある支払額 ¥1,507,000。",
+          "box_policy": "target_cell_or_row"
+        }
+      ],
+      "difficulty_tags": ["row_column_intersection", "amount"]
+    },
+    {
+      "id": "EVC-016",
+      "image": "01_digital_documents/digital_payment_notice_jp.png",
+      "comment": "この支払にはマイナス調整と相殺調整があります。",
+      "case_type": "table_lookup_multi_row",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 2, "max": 2 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "CR-2026-0011 行。税抜額、消費税、支払額がマイナスになっている。",
+          "box_policy": "full_row"
+        },
+        {
+          "role": "source",
+          "should_box": "ADJ-2026-0004 行。内部調整としてプラス額が載っている。",
+          "box_policy": "full_row"
+        }
+      ],
+      "difficulty_tags": ["negative_amount", "multiple_rows", "semantic_adjustment"]
+    },
+    {
+      "id": "EVC-017",
+      "image": "01_digital_documents/digital_shipping_label_barcode.png",
+      "comment": "配送先は株式会社サンプル商事 開発管理部です。",
+      "case_type": "direct_literal",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "配送ラベルの TO ブロック。宛先会社名、部署、住所を含む。",
+          "box_policy": "address_block"
+        }
+      ],
+      "difficulty_tags": ["label", "address_block"]
+    },
+    {
+      "id": "EVC-018",
+      "image": "01_digital_documents/digital_pos_receipt_thermal.png",
+      "comment": "レシートの合計は 7,125 円です。",
+      "case_type": "direct_literal",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "レシート下部の「合計」と ¥7,125 の行。",
+          "box_policy": "summary_line"
+        }
+      ],
+      "difficulty_tags": ["receipt", "amount"]
+    },
+    {
+      "id": "EVC-019",
+      "image": "01_digital_documents/digital_pos_receipt_thermal.png",
+      "comment": "会社カードで支払っています。",
+      "case_type": "implicit_semantic",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "context",
+          "should_box": "レシート下部の「支払: 会社カード **** 0000」の行。",
+          "box_policy": "payment_line"
+        }
+      ],
+      "difficulty_tags": ["receipt", "payment_method", "implicit"]
+    },
+    {
+      "id": "EVC-020",
+      "image": "01_digital_documents/digital_dashboard_screenshot.png",
+      "comment": "平均信頼度は 91.6% です。",
+      "case_type": "direct_literal",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "上部カードの「平均信頼度」と 91.6%。",
+          "box_policy": "metric_card"
+        }
+      ],
+      "difficulty_tags": ["dashboard", "metric_card"]
+    },
+    {
+      "id": "EVC-021",
+      "image": "01_digital_documents/digital_dashboard_screenshot.png",
+      "comment": "低コントラストが原因の直近エラーがあります。",
+      "case_type": "table_lookup",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "右側の直近エラー表で、理由が「低コントラスト」の行。",
+          "box_policy": "error_table_row"
+        }
+      ],
+      "difficulty_tags": ["dashboard", "table_row", "implicit_reason"]
+    },
+    {
+      "id": "EVC-022",
+      "image": "02_scanned_images/scan_multi_document_flatbed.jpg",
+      "comment": "このスキャンには請求書、レシート、名刺が同時に写っています。",
+      "case_type": "multi_document_detection",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 3, "max": 3 },
+      "expected_evidence": [
+        {
+          "role": "object_region",
+          "should_box": "左側の請求書全体または請求書と分かる主要領域。",
+          "box_policy": "document_region"
+        },
+        {
+          "role": "object_region",
+          "should_box": "右側の細長いレシート全体または SAMPLE MART が分かる領域。",
+          "box_policy": "document_region"
+        },
+        {
+          "role": "object_region",
+          "should_box": "右下の名刺全体または氏名・会社名が分かる領域。",
+          "box_policy": "document_region"
+        }
+      ],
+      "difficulty_tags": ["multi_document", "scan", "object_region"]
+    },
+    {
+      "id": "EVC-023",
+      "image": "03_physical_photos/photo_invoice_on_desk_perspective.jpg",
+      "comment": "机上写真の中で請求番号を確認できます。",
+      "case_type": "photo_text_lookup",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "斜め撮影された請求書内の請求番号 INV-2026-0524。",
+          "box_policy": "value_or_label_value"
+        }
+      ],
+      "difficulty_tags": ["photo", "perspective", "small_text"]
+    },
+    {
+      "id": "EVC-024",
+      "image": "03_physical_photos/photo_receipt_on_counter_crumpled.jpg",
+      "comment": "スキャナ関連品を購入しています。",
+      "case_type": "photo_text_lookup",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "レシート明細の「スキャナ清掃シート」の行。",
+          "box_policy": "receipt_line"
+        }
+      ],
+      "difficulty_tags": ["photo", "receipt", "perspective", "semantic_item"]
+    },
+    {
+      "id": "EVC-025",
+      "image": "03_physical_photos/photo_shipping_box_label.jpg",
+      "comment": "段ボール箱の追跡番号は TRK-0000-260602 です。",
+      "case_type": "photo_text_lookup",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "箱に貼られた配送ラベル上部の TRACKING: TRK-0000-260602。",
+          "box_policy": "label_field"
+        }
+      ],
+      "difficulty_tags": ["photo", "box_label", "perspective"]
+    },
+    {
+      "id": "EVC-026",
+      "image": "03_physical_photos/photo_inventory_shelf_tag.jpg",
+      "comment": "棚札は A-03-12 の OCR-KIT-A を示しています。",
+      "case_type": "photo_text_lookup",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "棚下部の白い棚札。A-03-12 と OCR-KIT-A を含む領域。",
+          "box_policy": "physical_label"
+        }
+      ],
+      "difficulty_tags": ["photo", "shelf_tag", "physical_object"]
+    },
+    {
+      "id": "EVC-027",
+      "image": "03_physical_photos/photo_whiteboard_action_items.jpg",
+      "comment": "次回は 2026/06/03 10:00 です。",
+      "case_type": "photo_text_lookup",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "ホワイトボード左下の「次回: 2026/06/03 10:00」。",
+          "box_policy": "text_line"
+        }
+      ],
+      "difficulty_tags": ["photo", "whiteboard", "perspective"]
+    },
+    {
+      "id": "EVC-028",
+      "image": "03_physical_photos/photo_control_panel_asset_tag.jpg",
+      "comment": "資産IDは EQ-2026-0042 です。",
+      "case_type": "photo_text_lookup",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "機器パネル右下の白い資産管理ラベル内の ASSET-ID: EQ-2026-0042。",
+          "box_policy": "asset_label_field"
+        }
+      ],
+      "difficulty_tags": ["photo", "asset_tag", "glare"]
+    },
+    {
+      "id": "EVC-029",
+      "image": "03_physical_photos/photo_control_panel_asset_tag.jpg",
+      "comment": "注意または異常を示すランプがあります。",
+      "case_type": "visual_semantic_multi_object",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 2, "max": 2 },
+      "expected_evidence": [
+        {
+          "role": "object_region",
+          "should_box": "黄色の WARN ランプ。",
+          "box_policy": "visual_object"
+        },
+        {
+          "role": "object_region",
+          "should_box": "赤色の ERROR ランプ。",
+          "box_policy": "visual_object"
+        }
+      ],
+      "difficulty_tags": ["photo", "visual_object", "not_text_only"]
+    },
+    {
+      "id": "EVC-030",
+      "image": "03_physical_photos/photo_product_package_lot_label.jpg",
+      "comment": "この製品ラベルの有効期限は 2027-05-31 です。",
+      "case_type": "photo_text_lookup",
+      "explicitness": "explicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "箱ラベルの EXP: 2027-05-31 の行。",
+          "box_policy": "label_field"
+        }
+      ],
+      "difficulty_tags": ["photo", "package_label", "date"]
+    },
+    {
+      "id": "EVC-031",
+      "image": "04_mixed_hard_cases/photo_stack_of_documents_partial_crop.jpg",
+      "comment": "複数の文書が重なっており、手前の請求書から請求番号を確認できます。",
+      "case_type": "multi_region_composite",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 2, "max": 3 },
+      "expected_evidence": [
+        {
+          "role": "context",
+          "should_box": "複数文書が重なっていることが分かる文書の縁や重なり部分。",
+          "box_policy": "overlap_region"
+        },
+        {
+          "role": "direct_value",
+          "should_box": "手前の請求書内の請求番号 INV-2026-0524。",
+          "box_policy": "value_or_label_value"
+        }
+      ],
+      "difficulty_tags": ["photo", "occlusion", "multi_document", "partial_crop"]
+    },
+    {
+      "id": "EVC-032",
+      "image": "04_mixed_hard_cases/photo_glare_on_signed_contract.jpg",
+      "comment": "グレアがある契約書でも契約番号を確認したいです。",
+      "case_type": "degraded_photo_text_lookup",
+      "explicitness": "implicit",
+      "expected_box_count": { "min": 1, "max": 1 },
+      "expected_evidence": [
+        {
+          "role": "direct_value",
+          "should_box": "契約書上部の契約番号 CT-2026-014。グレアを避けて読める範囲を囲む。",
+          "box_policy": "value_or_label_value"
+        }
+      ],
+      "difficulty_tags": ["photo", "glare", "low_readability"]
+    }
+  ]
+}

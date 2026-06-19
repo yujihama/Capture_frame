@@ -1,0 +1,441 @@
+{
+  "dataset": "business_capture_samples",
+  "created_by": "scripts/generate_business_capture_samples.py",
+  "created_date": "2026-05-30",
+  "notes": [
+    "All business names, people, addresses, IDs, and amounts are fictional test data.",
+    "The set includes clean rendered documents, scan-like degraded images, and photo-like physical scenes.",
+    "Barcode and QR patterns are visual test patterns, not guaranteed machine-readable codes."
+  ],
+  "count": 30,
+  "items": [
+    {
+      "relative_path": "01_digital_documents/digital_invoice_jp.png",
+      "category": "digital_document",
+      "title": "請求書のクリーン画像",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "invoice_no": "INV-2026-0524",
+        "total": "¥1,507,000"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_purchase_order_jp.png",
+      "category": "digital_document",
+      "title": "発注書のクリーン画像",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "po_no": "PO-2026-0198",
+        "total": "¥448,600"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_delivery_note_jp.png",
+      "category": "digital_document",
+      "title": "納品書のクリーン画像",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "delivery_no": "DN-2026-0602",
+        "tracking_no": "TRK-0000-260602"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_contract_signature_jp.png",
+      "category": "digital_document",
+      "title": "署名・押印付き契約書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "contract_no": "CT-2026-014",
+        "date": "2026/05/20"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_application_form_jp.png",
+      "category": "digital_document",
+      "title": "取引先登録申請書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "registration_no": "REG-2026-0007",
+        "company": "青山テック合同会社"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_expense_report_table.png",
+      "category": "digital_document",
+      "title": "経費精算表とチャート",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "month": "2026年5月",
+        "total": "¥105,940"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_payment_notice_jp.png",
+      "category": "digital_document",
+      "title": "支払通知書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "notice_no": "PAY-2026-0089",
+        "paid_amount": "¥1,507,000"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_shipping_label_barcode.png",
+      "category": "digital_document",
+      "title": "配送ラベル",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "tracking_no": "TRK-0000-260602",
+        "service": "SAMPLE EXPRESS"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_business_card_jp.png",
+      "category": "digital_document",
+      "title": "名刺",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "name": "佐藤 花子",
+        "email": "hanako.sato@example.test"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_pos_receipt_thermal.png",
+      "category": "digital_document",
+      "title": "POSレシート",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "store": "SAMPLE MART",
+        "total": "¥7,125"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_meeting_minutes.png",
+      "category": "digital_document",
+      "title": "会議メモ",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "date": "2026/05/30",
+        "topic": "キャプチャAI解析テスト計画"
+      }
+    },
+    {
+      "relative_path": "01_digital_documents/digital_dashboard_screenshot.png",
+      "category": "digital_document",
+      "title": "業務ダッシュボード画面",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "clean",
+        "computer_rendered"
+      ],
+      "expected_fields": {
+        "metric": "平均信頼度",
+        "value": "91.6%"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_invoice_skew_noise.jpg",
+      "category": "scanned_image",
+      "title": "斜めスキャンの請求書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "scan_like",
+        "grayscale",
+        "noise"
+      ],
+      "expected_fields": {
+        "invoice_no": "INV-2026-0524"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_purchase_order_low_contrast.jpg",
+      "category": "scanned_image",
+      "title": "低コントラストの発注書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "scan_like",
+        "grayscale",
+        "noise",
+        "low_contrast"
+      ],
+      "expected_fields": {
+        "po_no": "PO-2026-0198"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_contract_fax_artifacts.jpg",
+      "category": "scanned_image",
+      "title": "FAX風ノイズ付き契約書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "scan_like",
+        "grayscale",
+        "noise"
+      ],
+      "expected_fields": {
+        "contract_no": "CT-2026-014"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_application_form_shadow.jpg",
+      "category": "scanned_image",
+      "title": "下部に影がある申請書スキャン",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "scan_like",
+        "grayscale",
+        "noise",
+        "shadow"
+      ],
+      "expected_fields": {
+        "registration_no": "REG-2026-0007"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_receipt_faded_thermal.jpg",
+      "category": "scanned_image",
+      "title": "退色した感熱紙レシート",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "scan_like",
+        "grayscale",
+        "noise",
+        "low_contrast"
+      ],
+      "expected_fields": {
+        "store": "SAMPLE MART"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_handwritten_order_note.jpg",
+      "category": "scanned_image",
+      "title": "手書き発注メモのスキャン",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "scan_like",
+        "grayscale",
+        "noise"
+      ],
+      "expected_fields": {
+        "estimate_no": "EST-260529"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_delivery_note_stamp.jpg",
+      "category": "scanned_image",
+      "title": "納品書スキャン",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "scan_like",
+        "grayscale",
+        "noise"
+      ],
+      "expected_fields": {
+        "delivery_no": "DN-2026-0602"
+      }
+    },
+    {
+      "relative_path": "02_scanned_images/scan_multi_document_flatbed.jpg",
+      "category": "scanned_image",
+      "title": "複数文書を同時に置いたフラットベッドスキャン",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "multi_document",
+        "scan_like",
+        "rotation"
+      ],
+      "expected_fields": {
+        "invoice_no": "INV-2026-0524",
+        "store": "SAMPLE MART",
+        "name": "佐藤 花子"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_invoice_on_desk_perspective.jpg",
+      "category": "physical_photo",
+      "title": "机上で斜め撮影した請求書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "perspective",
+        "desk",
+        "shadow"
+      ],
+      "expected_fields": {
+        "invoice_no": "INV-2026-0524"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_receipt_on_counter_crumpled.jpg",
+      "category": "physical_photo",
+      "title": "カウンター上の折れたレシート",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "perspective",
+        "crease",
+        "glare"
+      ],
+      "expected_fields": {
+        "store": "SAMPLE MART"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_shipping_box_label.jpg",
+      "category": "physical_photo",
+      "title": "段ボール箱に貼られた配送ラベル",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "physical_object",
+        "barcode",
+        "box"
+      ],
+      "expected_fields": {
+        "tracking_no": "TRK-0000-260602"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_business_card_on_notebook.jpg",
+      "category": "physical_photo",
+      "title": "ノート上の名刺",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "physical_object",
+        "perspective",
+        "desk"
+      ],
+      "expected_fields": {
+        "name": "佐藤 花子"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_inventory_shelf_tag.jpg",
+      "category": "physical_photo",
+      "title": "倉庫棚札と在庫箱",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "physical_object",
+        "shelf_tag",
+        "warehouse"
+      ],
+      "expected_fields": {
+        "shelf": "A-03-12",
+        "sku": "OCR-KIT-A"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_whiteboard_action_items.jpg",
+      "category": "physical_photo",
+      "title": "会議室ホワイトボード",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "physical_object",
+        "whiteboard",
+        "handwriting"
+      ],
+      "expected_fields": {
+        "date": "2026/06/03",
+        "topic": "Capture AI テスト観点"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_control_panel_asset_tag.jpg",
+      "category": "physical_photo",
+      "title": "機器パネルと資産管理ラベル",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "physical_object",
+        "asset_tag",
+        "metal_reflection"
+      ],
+      "expected_fields": {
+        "asset_id": "EQ-2026-0042"
+      }
+    },
+    {
+      "relative_path": "03_physical_photos/photo_product_package_lot_label.jpg",
+      "category": "physical_photo",
+      "title": "製品箱のロットラベル",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "physical_object",
+        "package_label",
+        "qr_like"
+      ],
+      "expected_fields": {
+        "lot": "L260530-A17",
+        "exp": "2027-05-31"
+      }
+    },
+    {
+      "relative_path": "04_mixed_hard_cases/photo_stack_of_documents_partial_crop.jpg",
+      "category": "mixed_hard_case",
+      "title": "複数文書の重なりと一部欠落",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "multi_document",
+        "partial_crop",
+        "occlusion"
+      ],
+      "expected_fields": {
+        "invoice_no": "INV-2026-0524"
+      }
+    },
+    {
+      "relative_path": "04_mixed_hard_cases/photo_glare_on_signed_contract.jpg",
+      "category": "mixed_hard_case",
+      "title": "強いグレアがある署名済み契約書",
+      "source": "synthetic_generated",
+      "difficulty_tags": [
+        "glare",
+        "perspective",
+        "low_readability"
+      ],
+      "expected_fields": {
+        "contract_no": "CT-2026-014"
+      }
+    }
+  ]
+}

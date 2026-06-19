@@ -1,0 +1,28 @@
+{
+  "references": [
+    {
+      "evidence_id": "E-001",
+      "file": "digital_invoice_jp.png",
+      "description": "請求書上の請求金額表示",
+      "capture_instruction": "請求書上でご請求金額 1,507,000円が表示されている箇所を示す",
+      "tags": ["請求金額", "直接根拠"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-002",
+      "file": "digital_invoice_jp.png",
+      "description": "小計、消費税、合計の整合",
+      "capture_instruction": "右下の小計 1,370,000円、消費税 137,000円、合計 1,507,000円の欄を示す",
+      "tags": ["金額内訳", "整合性"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-003",
+      "file": "digital_invoice_jp.png",
+      "description": "経理承認印",
+      "capture_instruction": "右下の経理承認印を示す",
+      "tags": ["承認", "補助根拠"],
+      "priority": "medium"
+    }
+  ]
+}

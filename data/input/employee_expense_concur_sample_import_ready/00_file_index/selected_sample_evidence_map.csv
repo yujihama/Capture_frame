@@ -1,0 +1,9 @@
+﻿SampleID,ReportID,ExpenseEntryID,ExpenseType,SelectionReason,EvidenceFiles
+S-EXP-001,RPT-7801,EXP-10001,Airfare,Positive control sample for airfare.,03_evidence/reports/S-EXP-001_RPT-7801_concur_report.pdf; 03_evidence/related_files/S-EXP-001_airfare_itinerary.pdf
+S-EXP-002,RPT-7802,EXP-10002,Hotel/Lodging,High lodging amount; expected cap exception.,03_evidence/reports/S-EXP-002_RPT-7802_concur_report.pdf; 03_evidence/related_files/S-EXP-002_hotel_folio.pdf
+S-EXP-003,RPT-7803,EXP-10003,Meal - Individual,Low individual meal below receipt threshold.,03_evidence/reports/S-EXP-003_RPT-7803_concur_report.pdf; 03_evidence/related_files/S-EXP-003_meal_receipt.pdf
+S-EXP-004,RPT-7804,EXP-10004,Client Entertainment,Client entertainment requires attendee detail.,03_evidence/reports/S-EXP-004_RPT-7804_concur_report.pdf; 03_evidence/related_files/S-EXP-004_restaurant_receipt.pdf; 03_evidence/related_files/S-EXP-004_attendees.csv
+S-EXP-005,RPT-7805,EXP-10005,Taxi/Rideshare,Duplicate risk identified by same employee/vendor/date/amount.,03_evidence/reports/S-EXP-005_RPT-7805_concur_report.pdf; 03_evidence/related_files/S-EXP-005_cityride_receipt.pdf; 03_evidence/related_files/S-EXP-005_duplicate_candidates.csv
+S-EXP-006,RPT-7807,EXP-10006,Personal Car Mileage,Mileage support mismatch risk.,03_evidence/reports/S-EXP-006_RPT-7807_concur_report.pdf; 03_evidence/related_files/S-EXP-006_route_support.pdf; 03_evidence/related_files/S-EXP-006_route_support.csv
+S-EXP-007,RPT-7808,EXP-10007,Office Supplies/IT Equipment,IT equipment over procurement approval threshold.,03_evidence/reports/S-EXP-007_RPT-7808_concur_report.pdf; 03_evidence/related_files/S-EXP-007_techmart_receipt.pdf
+S-EXP-008,RPT-7809,EXP-10008,Training/Conference,High value conference fee with expected preapproval.,03_evidence/reports/S-EXP-008_RPT-7809_concur_report.pdf; 03_evidence/related_files/S-EXP-008_datacon_invoice.pdf; 03_evidence/related_files/S-EXP-008_training_preapproval.pdf

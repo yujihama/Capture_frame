@@ -1,0 +1,273 @@
+{
+  "dataset": "public_stats_complex_tables",
+  "version": "2026-05-31",
+  "root": "data/input/business_capture_samples",
+  "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+  "source": {
+    "name": "World Bank Indicators API / World Development Indicators",
+    "api_doc_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures",
+    "terms_url": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets"
+  },
+  "cases": [
+    {
+      "id": "WB-TBL-001",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 1,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_001_macro_snapshot.png",
+      "comment": "2023年のGDPが最も大きい国は United States です。",
+      "case_type": "ranked_table_lookup",
+      "expected_box_count": {
+        "min": 1,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "result_row",
+          "should_box": "Page 1の United States 行。GDP 2023 US$bn の値 27,292.2 を含める。",
+          "box_policy": "row_or_country_and_gdp_cell"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "ranking",
+        "multi_level_header"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-002",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 2,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_002_year_matrix.png",
+      "comment": "Japan の2020年と2021年のGDPを比較する根拠を示してください。",
+      "case_type": "adjacent_year_cells",
+      "expected_box_count": {
+        "min": 2,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "Page 2のJapan行、2020年グループ内のGDPセル。",
+          "box_policy": "table_cell"
+        },
+        {
+          "role": "source",
+          "should_box": "Page 2のJapan行、2021年グループ内のGDPセル。",
+          "box_policy": "table_cell"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "row_column_intersection",
+        "year_comparison"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-003",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 1,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_001_macro_snapshot.png",
+      "comment": "2023年の失業率が最も高い国は Brazil です。",
+      "case_type": "ranked_table_lookup",
+      "expected_box_count": {
+        "min": 1,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "result_row",
+          "should_box": "Page 1の Brazil 行。Unemp. % の値 7.9 を含める。",
+          "box_policy": "row_or_unemployment_cell"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "max_value",
+        "indicator_column"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-004",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 3,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_003_ranking_availability.png",
+      "comment": "一人当たりGDPが50,000 US$以上の国をすべて示してください。",
+      "case_type": "threshold_multi_row",
+      "expected_box_count": {
+        "min": 2,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "Page 3のGDP per capita rankingで、Interpretation cueが「>= 50k」またはGDP pc US$が50,000以上の各行: Germany, United States",
+          "box_policy": "one_box_per_matching_row"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "threshold",
+        "multiple_rows"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-005",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 1,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_001_macro_snapshot.png",
+      "comment": "India は人口規模が大きい一方で一人当たりGDPが低いことが分かります。",
+      "case_type": "multi_column_same_row_evidence",
+      "expected_box_count": {
+        "min": 1,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "Page 1のIndia行。Population million と GDP pc US$ の両方が分かる範囲。",
+          "box_policy": "same_row_multi_cell"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "same_row_evidence",
+        "implicit_comparison"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-006",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 3,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_003_ranking_availability.png",
+      "comment": "2025年に未取得データがある国と指標を確認できます。",
+      "case_type": "availability_heatmap",
+      "expected_box_count": {
+        "min": 1,
+        "max": 32
+      },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "Page 3右側のAvailability heatmapで、miss 25 と表示されたセル。該当国: China, Japan, France, Germany, United Kingdom, Brazil, United States, India",
+          "box_policy": "matching_heatmap_cells"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "missing_data",
+        "heatmap"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-007",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 2,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_002_year_matrix.png",
+      "comment": "2022年にインフレ率が5%を超えた国を示してください。",
+      "case_type": "threshold_multi_cell",
+      "expected_box_count": {
+        "min": 6,
+        "max": 6
+      },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "Page 2の2022年グループ内Infl.列で5.0を超える各セル。該当国: France, Germany, United Kingdom, Brazil, United States, India",
+          "box_policy": "one_box_per_matching_cell_or_row"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "threshold",
+        "year_group_header"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-008",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 1,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_001_macro_snapshot.png",
+      "comment": "GDPの値はUS$bn単位で表示されています。",
+      "case_type": "header_and_footnote_evidence",
+      "expected_box_count": {
+        "min": 1,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "context",
+          "should_box": "Page 1のヘッダー「GDP 2023 US$bn」または脚注の「GDP is shown in billions of current US dollars」。",
+          "box_policy": "header_or_footnote"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "header",
+        "unit_context"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-009",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 3,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_003_ranking_availability.png",
+      "comment": "このPDFのデータ出典はWorld Bank WDIです。",
+      "case_type": "source_attribution",
+      "expected_box_count": {
+        "min": 1,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "context",
+          "should_box": "Page 3下部のSource attribution行、またはPage 1のSource脚注。",
+          "box_policy": "source_note"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "source_note",
+        "footer"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    },
+    {
+      "id": "WB-TBL-010",
+      "document": "05_public_stats_tables/wb_public_stats_complex_tables.pdf",
+      "page": 3,
+      "image": "05_public_stats_tables/pages/wb_public_stats_page_003_ranking_availability.png",
+      "comment": "2023年のGDP per capitaランキングの1位と2位を示してください。",
+      "case_type": "top_n_rows",
+      "expected_box_count": {
+        "min": 2,
+        "max": 2
+      },
+      "expected_evidence": [
+        {
+          "role": "source",
+          "should_box": "Page 3左側ランキング表のRank 1行。",
+          "box_policy": "rank_row"
+        },
+        {
+          "role": "source",
+          "should_box": "Page 3左側ランキング表のRank 2行。",
+          "box_policy": "rank_row"
+        }
+      ],
+      "difficulty_tags": [
+        "public_stats",
+        "ranking",
+        "multiple_rows"
+      ],
+      "source": "World Bank Indicators API / World Development Indicators"
+    }
+  ]
+}

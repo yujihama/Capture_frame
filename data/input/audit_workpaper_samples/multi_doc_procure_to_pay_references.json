@@ -1,0 +1,44 @@
+{
+  "references": [
+    {
+      "evidence_id": "PO-001",
+      "file": "digital_purchase_order_jp.png",
+      "description": "発注合計と発注承認",
+      "capture_instruction": "発注書の発注合計 448,600円と承認印を示す",
+      "tags": ["発注", "承認", "金額"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "PO-002",
+      "file": "digital_purchase_order_jp.png",
+      "description": "検収条件",
+      "capture_instruction": "発注書下部の検収条件と納品時の連絡条件を示す",
+      "tags": ["検収条件", "後続確認"],
+      "priority": "medium"
+    },
+    {
+      "evidence_id": "DN-001",
+      "file": "digital_delivery_note_jp.png",
+      "description": "納品書の配送情報と数量明細",
+      "capture_instruction": "納品書の配送情報、追跡番号、数量明細を示す",
+      "tags": ["納品", "配送", "数量"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "DN-002",
+      "file": "digital_delivery_note_jp.png",
+      "description": "受領者記入欄が未記入",
+      "capture_instruction": "納品書下部の受領者記入欄が空欄であることを示す",
+      "tags": ["例外", "受領証跡不足"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "PAY-001",
+      "file": "digital_payment_notice_jp.png",
+      "description": "支払通知書の対象請求・発注番号・支払済印",
+      "capture_instruction": "支払通知書で INV-2026-0524、PO-2026-0198、支払済印を示す",
+      "tags": ["支払", "支払済", "番号照合"],
+      "priority": "high"
+    }
+  ]
+}

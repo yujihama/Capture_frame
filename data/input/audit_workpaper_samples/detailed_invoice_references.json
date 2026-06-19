@@ -1,0 +1,28 @@
+{
+  "references": [
+    {
+      "evidence_id": "E-INV-001",
+      "file": "digital_invoice_jp.png",
+      "description": "請求書中央のご請求金額欄",
+      "capture_instruction": "請求書中央で『ご請求金額』および『¥1,507,000』が表示されている箇所を示す",
+      "tags": ["請求金額", "直接根拠"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-INV-002",
+      "file": "digital_invoice_jp.png",
+      "description": "右下の小計・消費税・合計欄",
+      "capture_instruction": "右下の小計『¥1,370,000』、消費税10%『¥137,000』、合計『¥1,507,000』の欄を示す",
+      "tags": ["金額内訳", "表示整合"],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-INV-003",
+      "file": "digital_invoice_jp.png",
+      "description": "右下の経理承認印",
+      "capture_instruction": "右下の赤い承認印のうち『経理』と読める箇所を示す",
+      "tags": ["承認印", "補助根拠"],
+      "priority": "medium"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "references": [
+    {
+      "evidence_id": "E-INV-DETAIL",
+      "file": "transaction_invoice.png",
+      "description": "請求書 INV-2026-0610 の明細表",
+      "capture_instruction": "請求書番号 INV-2026-0610 と、明細表の3行（クラウド利用料 数量10 単価12,000円 金額120,000円、導入支援 数量4 単価35,000円 金額140,000円、保守サポート 数量2 単価18,000円 金額36,000円）を示す。",
+      "tags": [
+        "明細一致",
+        "請求書"
+      ],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-INV-TOTAL",
+      "file": "transaction_invoice.png",
+      "description": "請求書 INV-2026-0610 の合計欄",
+      "capture_instruction": "請求書の合計欄に表示された税抜合計296,000円、消費税10% 29,600円、税込合計325,600円を示す。",
+      "tags": [
+        "金額一致",
+        "請求書"
+      ],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-INV-APPROVER",
+      "file": "transaction_invoice.png",
+      "description": "請求書の承認欄",
+      "capture_instruction": "請求書の承認欄にある部門 営業企画部、承認者 佐藤 太郎、役職 部長の表示を示す。",
+      "tags": [
+        "承認者",
+        "請求書"
+      ],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-CSV-DETAIL",
+      "file": "transaction_data_list.csv",
+      "description": "データ一覧CSVの INV-2026-0610 の明細行",
+      "capture_instruction": "請求書番号=INV-2026-0610 の行をフィルターし、品目、数量、単価、金額、税抜合計、消費税額、税込合計、承認者、承認者役職、部門の列を示す。",
+      "tags": [
+        "明細一致",
+        "金額一致",
+        "CSV"
+      ],
+      "priority": "high"
+    },
+    {
+      "evidence_id": "E-ORG-DEPTHEAD",
+      "file": "organization_chart.png",
+      "description": "組織図上の営業企画部長",
+      "capture_instruction": "組織図の営業企画部ボックスにある 部長: 佐藤 太郎 の表示を示す。",
+      "tags": [
+        "承認者",
+        "組織図",
+        "部長"
+      ],
+      "priority": "high"
+    }
+  ]
+}

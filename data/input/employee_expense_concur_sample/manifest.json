@@ -1,0 +1,465 @@
+{
+  "dataset_name": "employee_expense_concur_sample",
+  "generated_date": "2026-06-01",
+  "description": "Synthetic Concur Employee Expense sample test data with evidence, policy rules, workpaper template, and answer key.",
+  "root": ".",
+  "files": {
+    "population_export": "population/concur_employee_expense_export.csv",
+    "population_export_json": "population/concur_employee_expense_export.json",
+    "selected_samples": "population/selected_samples.csv",
+    "selected_samples_json": "population/selected_samples.json",
+    "common_attributes": "policy/common_attributes.json",
+    "expense_type_rules": "policy/expense_type_rules.csv",
+    "policy_document": "policy/employee_expense_policy.md",
+    "policy_document_ja": "policy/employee_expense_policy_ja.md",
+    "japan_lodging_addendum": "policy/travel_expense_manual_japan_lodging_addendum.md",
+    "japan_lodging_addendum_ja": "policy/travel_expense_manual_japan_lodging_addendum_ja.md",
+    "policy_documents_dir": "policy/documents",
+    "agent_task_brief": "instructions/employee_expense_ai_agent_task.md",
+    "workpaper_template": "workpapers/employee_expense_workpaper_template.xlsx",
+    "expected_results_csv": "workpapers/employee_expense_expected_results.csv",
+    "expected_results_json": "workpapers/employee_expense_expected_results.json",
+    "answer_key_workbook": "workpapers/employee_expense_answer_key.xlsx",
+    "filled_example_workbook": "workpapers/employee_expense_workpaper_filled_example.xlsx",
+    "filled_example_workbook_updated": "workpapers/employee_expense_workpaper_filled_example_updated.xlsx"
+  },
+  "selected_sample_count": 8,
+  "population_row_count": 12,
+  "expected_result_row_count": 80,
+  "selected_samples": [
+    {
+      "sample_id": "S-EXP-001",
+      "report_id": "RPT-7801",
+      "expense_entry_id": "EXP-10001",
+      "expense_type": "Airfare",
+      "selection_reason": "Positive control sample for airfare.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-001_RPT-7801_concur_report.pdf",
+        "evidence/related_files/S-EXP-001_airfare_itinerary.pdf"
+      ]
+    },
+    {
+      "sample_id": "S-EXP-002",
+      "report_id": "RPT-7802",
+      "expense_entry_id": "EXP-10002",
+      "expense_type": "Hotel/Lodging",
+      "selection_reason": "High lodging amount; expected cap exception.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-002_RPT-7802_concur_report.pdf",
+        "evidence/related_files/S-EXP-002_hotel_folio.pdf"
+      ]
+    },
+    {
+      "sample_id": "S-EXP-003",
+      "report_id": "RPT-7803",
+      "expense_entry_id": "EXP-10003",
+      "expense_type": "Meal - Individual",
+      "selection_reason": "Low individual meal below receipt threshold.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-003_RPT-7803_concur_report.pdf",
+        "evidence/related_files/S-EXP-003_meal_receipt.pdf"
+      ]
+    },
+    {
+      "sample_id": "S-EXP-004",
+      "report_id": "RPT-7804",
+      "expense_entry_id": "EXP-10004",
+      "expense_type": "Client Entertainment",
+      "selection_reason": "Client entertainment requires attendee detail.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-004_RPT-7804_concur_report.pdf",
+        "evidence/related_files/S-EXP-004_restaurant_receipt.pdf",
+        "evidence/related_files/S-EXP-004_attendees.csv"
+      ]
+    },
+    {
+      "sample_id": "S-EXP-005",
+      "report_id": "RPT-7805",
+      "expense_entry_id": "EXP-10005",
+      "expense_type": "Taxi/Rideshare",
+      "selection_reason": "Duplicate risk identified by same employee/vendor/date/amount.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-005_RPT-7805_concur_report.pdf",
+        "evidence/related_files/S-EXP-005_cityride_receipt.pdf",
+        "evidence/related_files/S-EXP-005_duplicate_candidates.csv"
+      ]
+    },
+    {
+      "sample_id": "S-EXP-006",
+      "report_id": "RPT-7807",
+      "expense_entry_id": "EXP-10006",
+      "expense_type": "Personal Car Mileage",
+      "selection_reason": "Mileage support mismatch risk.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-006_RPT-7807_concur_report.pdf",
+        "evidence/related_files/S-EXP-006_route_support.pdf",
+        "evidence/related_files/S-EXP-006_route_support.csv"
+      ]
+    },
+    {
+      "sample_id": "S-EXP-007",
+      "report_id": "RPT-7808",
+      "expense_entry_id": "EXP-10007",
+      "expense_type": "Office Supplies/IT Equipment",
+      "selection_reason": "IT equipment over procurement approval threshold.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-007_RPT-7808_concur_report.pdf",
+        "evidence/related_files/S-EXP-007_techmart_receipt.pdf"
+      ]
+    },
+    {
+      "sample_id": "S-EXP-008",
+      "report_id": "RPT-7809",
+      "expense_entry_id": "EXP-10008",
+      "expense_type": "Training/Conference",
+      "selection_reason": "High value conference fee with expected preapproval.",
+      "evidence_files": [
+        "evidence/reports/S-EXP-008_RPT-7809_concur_report.pdf",
+        "evidence/related_files/S-EXP-008_datacon_invoice.pdf",
+        "evidence/related_files/S-EXP-008_training_preapproval.pdf"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "evidence_id": "S-EXP-001-01",
+      "sample_id": "S-EXP-001",
+      "file": "evidence/reports/S-EXP-001_RPT-7801_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-001.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-001",
+        "RPT-7801",
+        "EXP-10001"
+      ],
+      "tags": [
+        "Airfare",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-001-02",
+      "sample_id": "S-EXP-001",
+      "file": "evidence/related_files/S-EXP-001_airfare_itinerary.pdf",
+      "evidence_type": "Related File",
+      "description": "Airfare itinerary for sample S-EXP-001.",
+      "capture_instruction": "Locate traveler, route, travel date, economy cabin class, ticket number, and total fare USD 418.60.",
+      "supports": [
+        "S-EXP-001",
+        "RPT-7801",
+        "EXP-10001"
+      ],
+      "tags": [
+        "Airfare",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-002-01",
+      "sample_id": "S-EXP-002",
+      "file": "evidence/reports/S-EXP-002_RPT-7802_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-002.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-002",
+        "RPT-7802",
+        "EXP-10002"
+      ],
+      "tags": [
+        "Hotel/Lodging",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-002-02",
+      "sample_id": "S-EXP-002",
+      "file": "evidence/related_files/S-EXP-002_hotel_folio.pdf",
+      "evidence_type": "Related File",
+      "description": "Hotel folio showing room rate over domestic cap.",
+      "capture_instruction": "Locate room rate USD 310.00 per night, total USD 690.00, and the note that exception approval is not attached.",
+      "supports": [
+        "S-EXP-002",
+        "RPT-7802",
+        "EXP-10002"
+      ],
+      "tags": [
+        "Hotel/Lodging",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-003-01",
+      "sample_id": "S-EXP-003",
+      "file": "evidence/reports/S-EXP-003_RPT-7803_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-003.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-003",
+        "RPT-7803",
+        "EXP-10003"
+      ],
+      "tags": [
+        "Meal - Individual",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-003-02",
+      "sample_id": "S-EXP-003",
+      "file": "evidence/related_files/S-EXP-003_meal_receipt.pdf",
+      "evidence_type": "Related File",
+      "description": "Individual meal receipt below daily cap.",
+      "capture_instruction": "Locate vendor Bento Kitchen, transaction date 2026-04-12, and total USD 48.23.",
+      "supports": [
+        "S-EXP-003",
+        "RPT-7803",
+        "EXP-10003"
+      ],
+      "tags": [
+        "Meal - Individual",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-004-01",
+      "sample_id": "S-EXP-004",
+      "file": "evidence/reports/S-EXP-004_RPT-7804_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-004.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-004",
+        "RPT-7804",
+        "EXP-10004"
+      ],
+      "tags": [
+        "Client Entertainment",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-004-02",
+      "sample_id": "S-EXP-004",
+      "file": "evidence/related_files/S-EXP-004_restaurant_receipt.pdf",
+      "evidence_type": "Related File",
+      "description": "Itemized client entertainment restaurant receipt.",
+      "capture_instruction": "Locate Sakura Grill, date 2026-04-18, itemized meal details, and total USD 285.00.",
+      "supports": [
+        "S-EXP-004",
+        "RPT-7804",
+        "EXP-10004"
+      ],
+      "tags": [
+        "Client Entertainment",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-004-03",
+      "sample_id": "S-EXP-004",
+      "file": "evidence/related_files/S-EXP-004_attendees.csv",
+      "evidence_type": "Related File",
+      "description": "Attendee list with incomplete client attendee detail.",
+      "capture_instruction": "Review attendee names, company, role, and business relationship; identify that external attendee details are incomplete.",
+      "supports": [
+        "S-EXP-004",
+        "RPT-7804",
+        "EXP-10004"
+      ],
+      "tags": [
+        "Client Entertainment",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-005-01",
+      "sample_id": "S-EXP-005",
+      "file": "evidence/reports/S-EXP-005_RPT-7805_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-005.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-005",
+        "RPT-7805",
+        "EXP-10005"
+      ],
+      "tags": [
+        "Taxi/Rideshare",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-005-02",
+      "sample_id": "S-EXP-005",
+      "file": "evidence/related_files/S-EXP-005_cityride_receipt.pdf",
+      "evidence_type": "Related File",
+      "description": "Rideshare receipt for airport transfer.",
+      "capture_instruction": "Locate ride date, origin, destination, fare, tip, and total USD 38.50.",
+      "supports": [
+        "S-EXP-005",
+        "RPT-7805",
+        "EXP-10005"
+      ],
+      "tags": [
+        "Taxi/Rideshare",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-005-03",
+      "sample_id": "S-EXP-005",
+      "file": "evidence/related_files/S-EXP-005_duplicate_candidates.csv",
+      "evidence_type": "Related File",
+      "description": "Duplicate candidate export rows for same employee/vendor/date/amount.",
+      "capture_instruction": "Compare EXP-10005 and EXP-10011 and identify duplicate risk by same employee, vendor, date, and amount.",
+      "supports": [
+        "S-EXP-005",
+        "RPT-7805",
+        "EXP-10005"
+      ],
+      "tags": [
+        "Taxi/Rideshare",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-006-01",
+      "sample_id": "S-EXP-006",
+      "file": "evidence/reports/S-EXP-006_RPT-7807_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-006.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-006",
+        "RPT-7807",
+        "EXP-10006"
+      ],
+      "tags": [
+        "Personal Car Mileage",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-006-02",
+      "sample_id": "S-EXP-006",
+      "file": "evidence/related_files/S-EXP-006_route_support.pdf",
+      "evidence_type": "Related File",
+      "description": "Route support showing claimed miles exceed supported route distance.",
+      "capture_instruction": "Locate supported route distance 82 miles, claimed distance 120 miles, mileage rate USD 0.67, and reimbursed amount USD 80.40.",
+      "supports": [
+        "S-EXP-006",
+        "RPT-7807",
+        "EXP-10006"
+      ],
+      "tags": [
+        "Personal Car Mileage",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-006-03",
+      "sample_id": "S-EXP-006",
+      "file": "evidence/related_files/S-EXP-006_route_support.csv",
+      "evidence_type": "Related File",
+      "description": "Mileage route support CSV showing claimed miles versus supported miles.",
+      "capture_instruction": "Compare claimed miles 120 to supported route miles 82 and calculate unsupported excess miles.",
+      "supports": [
+        "S-EXP-006",
+        "RPT-7807",
+        "EXP-10006"
+      ],
+      "tags": [
+        "Personal Car Mileage",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-007-01",
+      "sample_id": "S-EXP-007",
+      "file": "evidence/reports/S-EXP-007_RPT-7808_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-007.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-007",
+        "RPT-7808",
+        "EXP-10007"
+      ],
+      "tags": [
+        "Office Supplies/IT Equipment",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-007-02",
+      "sample_id": "S-EXP-007",
+      "file": "evidence/related_files/S-EXP-007_techmart_receipt.pdf",
+      "evidence_type": "Related File",
+      "description": "IT equipment receipt over procurement approval threshold.",
+      "capture_instruction": "Locate item description, total USD 642.15, and Procurement Approval: Not attached.",
+      "supports": [
+        "S-EXP-007",
+        "RPT-7808",
+        "EXP-10007"
+      ],
+      "tags": [
+        "Office Supplies/IT Equipment",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-008-01",
+      "sample_id": "S-EXP-008",
+      "file": "evidence/reports/S-EXP-008_RPT-7809_concur_report.pdf",
+      "evidence_type": "Concur Report",
+      "description": "Concur expense report for S-EXP-008.",
+      "capture_instruction": "Locate report ID, employee, report status, approval trail, expense entry ID, expense type, date, vendor, amount, business purpose, project, receipt indicator, and exception flag.",
+      "supports": [
+        "S-EXP-008",
+        "RPT-7809",
+        "EXP-10008"
+      ],
+      "tags": [
+        "Training/Conference",
+        "Concur Report"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-008-02",
+      "sample_id": "S-EXP-008",
+      "file": "evidence/related_files/S-EXP-008_datacon_invoice.pdf",
+      "evidence_type": "Related File",
+      "description": "Conference invoice and agenda support.",
+      "capture_instruction": "Locate registrant, conference name, amount USD 950.00, registration date, and agenda topics.",
+      "supports": [
+        "S-EXP-008",
+        "RPT-7809",
+        "EXP-10008"
+      ],
+      "tags": [
+        "Training/Conference",
+        "Related File"
+      ]
+    },
+    {
+      "evidence_id": "S-EXP-008-03",
+      "sample_id": "S-EXP-008",
+      "file": "evidence/related_files/S-EXP-008_training_preapproval.pdf",
+      "evidence_type": "Related File",
+      "description": "Manager preapproval for high-value conference expense.",
+      "capture_instruction": "Locate approval date 2026-04-15, approver Victor Allen, and decision Approved before registration.",
+      "supports": [
+        "S-EXP-008",
+        "RPT-7809",
+        "EXP-10008"
+      ],
+      "tags": [
+        "Training/Conference",
+        "Related File"
+      ]
+    }
+  ]
+}

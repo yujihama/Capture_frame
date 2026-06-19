@@ -1,0 +1,3 @@
+﻿ExpenseEntryID,EmployeeID,EmployeeName,Vendor,TransactionDate,Amount,Route,DuplicateIndicator
+EXP-10005,E0188,Noah Patel,CityRide,2026-04-20,38.50,BOS Terminal B to Grand Harbor Hotel,Original selected sample
+EXP-10011,E0188,Noah Patel,CityRide,2026-04-20,38.50,BOS Terminal B to Grand Harbor Hotel,Potential duplicate candidate

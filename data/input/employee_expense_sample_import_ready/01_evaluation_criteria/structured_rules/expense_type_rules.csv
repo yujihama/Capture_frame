@@ -1,0 +1,17 @@
+﻿expense_type,rule_id,rule_name,requirement,threshold,required_evidence
+Airfare,AIR-01,Cabin class,Economy or coach class is required unless VP approval is attached for business or first class.,Business/first class requires VP approval,Itinerary or e-ticket; approval memo if non-economy
+Airfare,AIR-02,Itinerary support,"Itinerary must show traveler name, origin, destination, travel dates, ticket number, and total fare.",All airfare claims,Itinerary or e-ticket receipt
+Hotel/Lodging,HOT-01,Nightly rate cap,Nightly room rate excluding taxes must not exceed the applicable cap unless exception approval is attached.,USD 250 domestic; USD 300 international,Itemized folio; exception approval if over cap
+Hotel/Lodging,HOT-02,Itemized folio,"Hotel folio must itemize room rate, taxes, and non-room charges.",All lodging claims,Hotel folio
+Meal - Individual,MEAL-01,Daily individual meal cap,Individual meal reimbursement must not exceed the daily cap.,USD 60 per person per day,Receipt if over USD 75; ExpenseFlow report business purpose
+Meal - Individual,MEAL-02,Receipt threshold,Receipt is required for individual meals greater than USD 75.,> USD 75,Receipt when over threshold
+Client Entertainment,ENT-01,Attendee list,"Attendee list must include attendee names, company, role, and business relationship.",All client entertainment claims,Attendee list or meeting invite
+Client Entertainment,ENT-02,Itemized receipt,Client entertainment requires an itemized receipt regardless of amount.,All client entertainment claims,Itemized restaurant receipt
+Taxi/Rideshare,TAXI-01,Ride details,"Receipt must include date, vendor, amount, origin, destination, and business purpose.",Receipt required for rides >= USD 25,Rideshare receipt
+Taxi/Rideshare,TAXI-02,Tip limit,Tip must not exceed 20% of the fare unless documented reason is approved.,Tip <= 20% of fare,Rideshare receipt detail
+Personal Car Mileage,MIL-01,Mileage rate,Reimbursement amount equals approved miles multiplied by the current mileage rate.,USD 0.67 per mile,ExpenseFlow mileage line; rate table
+Personal Car Mileage,MIL-02,Route support,Claimed miles must be supported by a route map or trip log.,Claimed miles cannot exceed supported route distance without approval,Route support or mileage log
+Office Supplies/IT Equipment,IT-01,Procurement approval,IT equipment over USD 500 requires procurement approval before purchase.,> USD 500,Receipt; procurement approval
+Office Supplies/IT Equipment,IT-02,Business-use item,Purchased item must be for business use and assigned to a company user or asset inventory.,All IT equipment and office supply claims,Receipt; asset or assignment note when applicable
+Training/Conference,TRN-01,Preapproval,Training or conference expense over USD 500 requires manager preapproval before registration.,> USD 500,Preapproval memo or learning request
+Training/Conference,TRN-02,Agenda and attendance,Agenda or registration confirmation must support business relevance and attendance.,All training/conference claims,"Agenda, registration confirmation, or attendance certificate"
