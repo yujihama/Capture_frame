@@ -1329,14 +1329,84 @@ def _coerce_int(v: Any, default: int = 0) -> int:
         return default
 
 
-def _clamp_box(box: dict[str, Any], width: int, height: int) -> Optional[dict[str, int]]:
+def _compute_detection_scale(width: int, height: int, max_long_side: int) -> tuple[int, int]:
+    """
+    Vision LLMに送る前の検出用画像の入力解像度正規化サイズを計算する。
+
+    長辺（width, heightのうち大きい方）が max_long_side を超える場合のみ、
+    アスペクト比を維持したまま (new_width, new_height) に縮小する。
+    画像を拡大することはない。
+
+    max_long_side <= 0 の場合は無効化とみなし、リサイズせず (width, height) をそのまま返す。
+    """
+    if max_long_side <= 0:
+        return width, height
+    if width <= 0 or height <= 0:
+        return width, height
+    long_side = max(width, height)
+    if long_side <= max_long_side:
+        return width, height
+    scale = max_long_side / float(long_side)
+    new_width = max(1, int(round(width * scale)))
+    new_height = max(1, int(round(height * scale)))
+    return new_width, new_height
+
+
+def _scale_box_coords(box: dict[str, Any], sx: float, sy: float) -> dict[str, int]:
+    """
+    box（{"x1","y1","x2","y2"}想定）の x1/x2 に sx、y1/y2 に sy を掛けてroundした新しいdictを返す。
+
+    LLMに縮小画像の座標系で回答させた場合に、元画像の座標系へ決定的にスケールバックするために使う。
+    """
+    return {
+        "x1": int(round(_coerce_int(box.get("x1", 0)) * sx)),
+        "y1": int(round(_coerce_int(box.get("y1", 0)) * sy)),
+        "x2": int(round(_coerce_int(box.get("x2", 0)) * sx)),
+        "y2": int(round(_coerce_int(box.get("y2", 0)) * sy)),
+    }
+
+
+def _expand_span_to_minimum(lo: int, hi: int, minimum: int, limit: int) -> tuple[int, int]:
+    """[lo, hi] 区間を中心を保ったまま最小幅 minimum まで [0, limit-1] 内で広げる。"""
+    if hi - lo >= minimum:
+        return lo, hi
+    center = (lo + hi) / 2.0
+    half = minimum / 2.0
+    new_lo = int(round(center - half))
+    new_hi = new_lo + minimum
+    if new_lo < 0:
+        new_lo, new_hi = 0, min(limit - 1, minimum)
+    elif new_hi > limit - 1:
+        new_hi = limit - 1
+        new_lo = max(0, new_hi - minimum)
+    return new_lo, new_hi
+
+
+def _clamp_box(
+    box: dict[str, Any],
+    width: int,
+    height: int,
+    *,
+    min_size: int = 8,
+) -> Optional[dict[str, int]]:
     """
     box: {"x1":..,"y1":..,"x2":..,"y2":..} を想定
+
+    - 画像と全く重ならないボックスは破棄する（クランプで画像端に張り付いた
+      偽ボックスが生まれるのを防ぐ）。
+    - 画像内にあるが極小のボックスは、破棄せず中心を保って最小サイズへ広げる
+      （点のような座標が返っても対象の位置を失わない）。
     """
     x1 = _coerce_int(box.get("x1"), 0)
     y1 = _coerce_int(box.get("y1"), 0)
     x2 = _coerce_int(box.get("x2"), 0)
     y2 = _coerce_int(box.get("y2"), 0)
+
+    # クランプ前に画像との重なりを判定する
+    if min(x1, x2) > width - 1 or max(x1, x2) < 0:
+        return None
+    if min(y1, y2) > height - 1 or max(y1, y2) < 0:
+        return None
 
     x1 = max(0, min(width - 1, x1))
     x2 = max(0, min(width - 1, x2))
@@ -1349,10 +1419,66 @@ def _clamp_box(box: dict[str, Any], width: int, height: int) -> Optional[dict[st
     if y2 < y1:
         y1, y2 = y2, y1
 
-    # 最小サイズ確保
+    # 最小サイズ確保（極小ボックスは中心を保って拡張）
+    x1, x2 = _expand_span_to_minimum(x1, x2, min_size, width)
+    y1, y2 = _expand_span_to_minimum(y1, y2, min_size, height)
     if x2 - x1 < 2 or y2 - y1 < 2:
         return None
     return {"x1": x1, "y1": y1, "x2": x2, "y2": y2}
+
+
+def _foreground_text_mask(crop: Any) -> Optional[Any]:
+    """
+    グレースケール画像から前景（文字・図形）のマスク（255=前景）を作る。
+
+    固定閾値ではなくOtsuの適応閾値を用い、明背景/暗背景の両方に対応する。
+    ほぼ一様な領域（空白）では None ではなく全ゼロのマスクを返す。
+    二値化に失敗した場合のみ None を返す。
+    """
+    try:
+        import cv2
+        import numpy as np
+    except Exception:
+        return None
+
+    if crop is None or crop.size == 0:
+        return None
+    # ほぼ一様（空白）なら前景なし
+    if float(crop.std()) < 8.0:
+        return np.zeros_like(crop, dtype="uint8")
+    try:
+        blur = cv2.GaussianBlur(crop, (3, 3), 0)
+        _, dark_mask = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+        dark_ratio = float((dark_mask > 0).mean())
+        if dark_ratio <= 0.5:
+            # 明るい背景に暗い文字（一般的な書類）
+            return dark_mask
+        # 暗い背景に明るい文字（ダークテーマのスクリーンショット等）
+        _, light_mask = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        return light_mask
+    except Exception:
+        return None
+
+
+def _box_foreground_ratio(image_path: Path, box: dict[str, int]) -> float:
+    """ボックス内の前景（文字・図形）画素の割合を返す。空白領域なら0に近い値。"""
+    try:
+        import numpy as np
+    except Exception:
+        return 1.0  # 判定不能時はガードを発動させない
+
+    try:
+        with Image.open(image_path) as im:
+            gray = np.array(im.convert("L"))
+    except Exception:
+        return 1.0
+    crop = gray[max(0, box["y1"]):max(0, box["y2"]), max(0, box["x1"]):max(0, box["x2"])]
+    if crop.size == 0:
+        return 0.0
+    if float(crop.std()) < 8.0:
+        return 0.0
+    background = float(np.median(crop))
+    return float((np.abs(crop.astype("int16") - int(background)) > 40).mean())
 
 
 def _snap_box_to_foreground_text(
@@ -1386,8 +1512,10 @@ def _snap_box_to_foreground_text(
     if crop.size == 0:
         return box
 
-    # Keep dark text strokes, then dilate slightly so characters in one line group together.
-    mask = (crop < 185).astype("uint8") * 255
+    # Keep foreground text strokes, then dilate slightly so characters in one line group together.
+    mask = _foreground_text_mask(crop)
+    if mask is None:
+        return box
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 3))
     dilated = cv2.dilate(mask, kernel, iterations=1)
     num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(dilated, 8)
@@ -1511,8 +1639,8 @@ def _should_snap_to_foreground_text(phrase: str, reason: str) -> bool:
 def _is_evidence_request(phrase: str, reason: str) -> bool:
     text = f"{phrase} {reason}".lower()
     markers = (
-        "譬ｹ諡",
-        "蜀・ｨｳ",
+        "根拠",
+        "内訳",
         "evidence",
         "basis",
         "source",
@@ -1537,6 +1665,84 @@ def _box_iou(lhs: dict[str, int], rhs: dict[str, int]) -> float:
         return 0.0
     union = _box_area(lhs) + _box_area(rhs) - intersection
     return intersection / union if union > 0 else 0.0
+
+
+def _median_box(boxes: list[dict[str, int]]) -> dict[str, int]:
+    """複数ボックスの座標ごとの中央値ボックスを返す。"""
+    import statistics
+
+    return {
+        key: int(round(statistics.median(b[key] for b in boxes)))
+        for key in ("x1", "y1", "x2", "y2")
+    }
+
+
+def _consensus_matches(
+    sample_matches: list[list[dict[str, Any]]],
+    *,
+    width: int,
+    height: int,
+    iou_threshold: float = 0.4,
+) -> list[dict[str, Any]]:
+    """
+    複数回のVision検出結果（サンプル）を統合し、安定した検出のみを返す。
+
+    - 同じフレーズかつIoUが閾値以上のボックスを同一クラスタにまとめる
+    - 過半数のサンプルに現れたクラスタのみ採用し、座標は中央値を使う
+      （1回の検出で座標がぶれても平準化される）
+    - どのクラスタも過半数に達しない場合は、検出ゼロを避けるため
+      最初のサンプルの結果へフォールバックする
+    """
+    total = len(sample_matches)
+    if total == 0:
+        return []
+    if total == 1:
+        return list(sample_matches[0])
+
+    min_votes = total // 2 + 1
+    clusters: list[dict[str, Any]] = []
+    for sample_index, matches in enumerate(sample_matches):
+        for match in matches:
+            if not isinstance(match, dict):
+                continue
+            raw_box = match.get("box") or {}
+            box = _clamp_box(raw_box if isinstance(raw_box, dict) else {}, width, height)
+            if box is None:
+                continue
+            phrase = str(match.get("phrase", "")).strip()
+            best_cluster = None
+            best_iou = 0.0
+            for cluster in clusters:
+                if cluster["phrase"] != phrase:
+                    continue
+                iou = _box_iou(box, cluster["representative"])
+                if iou >= iou_threshold and iou > best_iou:
+                    best_cluster = cluster
+                    best_iou = iou
+            if best_cluster is None:
+                clusters.append({
+                    "phrase": phrase,
+                    "boxes": [box],
+                    "sample_indexes": {sample_index},
+                    "match": dict(match),
+                    "representative": box,
+                })
+            else:
+                best_cluster["boxes"].append(box)
+                best_cluster["sample_indexes"].add(sample_index)
+                best_cluster["representative"] = _median_box(best_cluster["boxes"])
+
+    consensus: list[dict[str, Any]] = []
+    for cluster in clusters:
+        if len(cluster["sample_indexes"]) < min_votes:
+            continue
+        merged = dict(cluster["match"])
+        merged["box"] = _median_box(cluster["boxes"])
+        consensus.append(merged)
+
+    if not consensus:
+        return list(sample_matches[0])
+    return consensus
 
 
 @dataclass
@@ -3155,7 +3361,7 @@ def _build_annotation_agent_tools(
     return [detect_phrases, draw_and_verify, adjust_boxes, finalize], _state
 
 
-def _annotate_image_with_agent(
+def _annotate_image_with_interactive_agent(
     *,
     llm: Any,
     image_path: Path,
@@ -3169,7 +3375,11 @@ def _annotate_image_with_agent(
     merge_overlapping: bool = False,
 ) -> AnnotationResult:
     """
-    create_agent を使ったエージェントベースのアノテーション。
+    create_agent を使ったエージェントベースのアノテーション（代替フロー）。
+
+    NOTE: 現行の既定フローは後方で定義される _annotate_image_with_agent
+    （Vision直接検出）。この関数は同名でシャドーイングされ事実上デッドコード
+    になっていたため、明示的に別名へ変更して残している。
 
     エージェントが会話履歴を保持しながら、自律的に以下のフローを実行する:
     1) detect_phrases ツールで対象フレーズの位置を取得
@@ -3299,82 +3509,6 @@ def _annotate_image_with_agent(
         image_width=width,
         image_height=height,
     )
-
-
-def llm_find_phrase_bounding_boxes(
-    *,
-    llm: Any,
-    image_path: Path,
-    target_phrases: list[str],
-    use_candidate_guides: bool = True,
-    image_detail: str = "original",
-) -> dict[str, Any]:
-    """
-    画像内に target_phrases のいずれかが含まれるかをLLM(Vision)で判定し、
-    含まれる場合は bbox（ピクセル座標）を返す。
-
-    戻り値（期待）:
-    {
-      "contains": true/false,
-      "matches": [{"phrase": "...", "box": {"x1":..,"y1":..,"x2":..,"y2":..}, "reason": "..."}]
-    }
-    """
-    from langchain_core.messages import HumanMessage
-
-    with Image.open(image_path) as im:
-        width, height = im.size
-
-    phrases_str = "\n".join([f"- {p}" for p in target_phrases])
-    data_url = _encode_image_as_data_url(image_path)
-
-    prompt = f"""
-あなたは画像を見て特定の情報が含まれるバウンディングボックスを特定するタスクを行っています。
-# 作業ステップ
-Step1: 以下の情報が画像内に含まれているか確認してください。
-- 対象情報:
-{phrases_str}
-
-Step2: Step1で特定した情報が含まれるバウンディングボックス（各座標50px単位で指定）を全て回答してください。
-
-# 対象の画像についての情報
-- 画像サイズ: width={width}, height={height}
-- 画像には「ピクセル定規」と「薄いグリッド」が重ねられています（上下左右=目盛り、200pxごとに数値ラベル、グリッドは50px間隔）。
-- 定規は座標系の把握のためのもので、対象文言そのものではありません。
-
-# 出力形式
-JSON schema:
-{{
-  "contains": boolean,
-  "matches": [
-    {{
-      "phrase": string,
-      "box": {{"x1": number, "y1": number, "x2": number, "y2": number}},
-      "reason": string
-    }}
-  ]
-}}
-
-ルール:
-- 座標は画像のピクセル座標（左上原点）で50px単位で返してください。
-- 対象の情報がいずれも含まれていない場合は contains=false かつ matches=[]
-- 対象の情報がいずれかが含まれている場合は contains=true かつ matchesに該当箇所をすべて入れる
-- phraseは対象の情報のうち最も近いものを入れる
-""".strip()
-
-    msg = HumanMessage(
-        content=[
-            {"type": "text", "text": prompt},
-            # OpenAI互換の形式（data URL）
-            {"type": "image_url", "image_url": {"url": data_url, "detail": "original"}},
-        ]
-    )
-
-    out = _invoke_structured_output(llm, FindPhraseBoundingBoxesOutput, [msg])
-    if isinstance(out, BaseModel):
-        return out.model_dump()
-    if isinstance(out, dict):
-        return out
-    raise ValueError(f"structured output の戻り値が想定外です: type={type(out).__name__}, content={out!r}")
 
 
 def llm_verify_boxes_on_annotated_image(
@@ -3597,8 +3731,19 @@ def llm_find_phrase_bounding_boxes(
     target_phrases: list[str],
     use_candidate_guides: bool = True,
     image_detail: str = "original",
+    max_long_side: int = 1536,
 ) -> dict[str, Any]:
-    """Find target phrase bounding boxes in an image with a Vision-capable LLM."""
+    """
+    Find target phrase bounding boxes in an image with a Vision-capable LLM.
+
+    Args:
+        max_long_side: LLMに送る検出用画像の長辺の上限（px）。長辺がこれを超える場合のみ、
+            アスペクト比を維持して縮小してからLLMに送る（入力解像度正規化）。
+            LLMプロバイダはAPI内部で大きな画像を独自にリサイズしてからモデルに見せることがあり、
+            それを考慮せず元画像の座標系で回答させると系統的な座標ずれが生じ得るため、
+            事前に既知のサイズへ縮小してその座標系で回答させ、戻り値は決定的に元画像座標へ
+            スケールバックする。0以下を指定するとこの正規化を無効化する（既定は1536）。
+    """
     from langchain_core.messages import HumanMessage
 
     image_path = Path(image_path)
@@ -3610,9 +3755,44 @@ def llm_find_phrase_bounding_boxes(
     llm_work_dir.mkdir(parents=True, exist_ok=True)
     prepared_image_path = llm_work_dir / f"{image_path.stem}__llm_prepared.png"
     _prepare_llm_detection_image(image_path, prepared_image_path)
+
+    # 入力解像度正規化: LLMプロバイダ側の内部リサイズと座標系がずれるのを防ぐため、
+    # 長辺が max_long_side を超える場合のみ、送信前に自前で既知のサイズへ縮小する。
+    # 以降のルーラー重畳・候補ガイド検出・LLMへの送信は、すべてこの縮小後画像に対して行い、
+    # LLMにはこの縮小画像の座標系で回答させたうえで、最後に元画像座標へスケールバックする。
+    detection_image_path = prepared_image_path
+    detect_width, detect_height = width, height
+    scale_sx, scale_sy = 1.0, 1.0
+    resized_width, resized_height = _compute_detection_scale(width, height, max_long_side)
+    if (resized_width, resized_height) != (width, height):
+        scaled_image_path = llm_work_dir / f"{image_path.stem}__llm_scaled.png"
+        with Image.open(prepared_image_path) as prepared_im:
+            scaled_im = prepared_im.convert("RGB").resize((resized_width, resized_height), Image.LANCZOS)
+        scaled_im.save(scaled_image_path, format="PNG")
+        detection_image_path = scaled_image_path
+        detect_width, detect_height = resized_width, resized_height
+        scale_sx = width / resized_width
+        scale_sy = height / resized_height
+        scale_meta_path = llm_work_dir / f"{image_path.stem}__llm_scale_meta.json"
+        scale_meta_path.write_text(
+            json.dumps(
+                {
+                    "original_width": width,
+                    "original_height": height,
+                    "resized_width": resized_width,
+                    "resized_height": resized_height,
+                    "sx": scale_sx,
+                    "sy": scale_sy,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
     ruler_image_path = llm_work_dir / f"{image_path.stem}__llm_grid.png"
     _save_ruler_image(
-        image_path=prepared_image_path,
+        image_path=detection_image_path,
         output_path=ruler_image_path,
         band_px=48,
         tick_step_px=50,
@@ -3624,7 +3804,7 @@ def llm_find_phrase_bounding_boxes(
     candidate_guides: list[CandidateGuideBox] = []
     candidate_guide_records: list[dict[str, Any]] = []
     if use_candidate_guides:
-        candidate_guides = _detect_candidate_guide_boxes(prepared_image_path, max_guides=36)
+        candidate_guides = _detect_candidate_guide_boxes(detection_image_path, max_guides=36)
         candidate_guide_records = [
             {
                 "kind": guide.kind,
@@ -3643,7 +3823,7 @@ def llm_find_phrase_bounding_boxes(
                 encoding="utf-8",
             )
     data_url = _encode_image_as_data_url(llm_image_path)
-    reference_data_url = _encode_image_as_data_url(prepared_image_path)
+    reference_data_url = _encode_image_as_data_url(detection_image_path)
     candidate_guides_json = json.dumps(candidate_guide_records, ensure_ascii=False, indent=2)
     prompt = f"""
 You are a vision evidence locator.
@@ -3660,15 +3840,15 @@ User instructions:
 {phrases_str}
 
 Image size:
-- width: {width}px
-- height: {height}px
+- width: {detect_width}px
+- height: {detect_height}px
 
 Candidate boundary hint JSON:
 {candidate_guides_json}
 
 The image includes a full-page pixel ruler/grid overlay and optional candidate boundary hints:
-- The image dimensions are unchanged; coordinates are still for the original image.
-- The visual content may be contrast/sharpness enhanced for readability, but geometry and coordinates match the original image.
+- The width/height above are the actual dimensions of the images you are shown; answer coordinates in that same coordinate system.
+- The visual content may be contrast/sharpness enhanced and resized for readability, but geometry and coordinates match the images you are shown (not any other resolution).
 - Thin grid lines are spaced every 50 px.
 - Numeric ruler labels appear every 200 px along the edges.
 - The full-page ruler and grid are the primary coordinate aids. Do not treat them as target text.
@@ -3678,7 +3858,7 @@ The image includes a full-page pixel ruler/grid overlay and optional candidate b
 - Do not return candidate-guide references. Return final pixel coordinates yourself.
 
 Coordinate rules:
-- Coordinates are pixels in the original image, origin at the top-left.
+- Coordinates are pixels in the image you are shown (the width/height given above), origin at the top-left.
 - Use x1,y1 for the top-left corner and x2,y2 for the bottom-right corner.
 - Treat each instruction as user intent, not only literal text to search for.
 - The "phrase" field in each returned match must be exactly one of the User instructions listed above. Do not translate it or replace it with a visible label.
@@ -3729,14 +3909,32 @@ For each match, set:
     out = _invoke_structured_output(llm, FindPhraseBoundingBoxesOutput, [msg])
     if isinstance(out, BaseModel):
         result = out.model_dump()
-        if result.get("matches"):
-            result["contains"] = True
-        return result
-    if isinstance(out, dict):
-        if out.get("matches"):
-            out["contains"] = True
-        return out
-    raise ValueError(f"Unexpected structured output: type={type(out).__name__}, content={out!r}")
+    elif isinstance(out, dict):
+        result = out
+    else:
+        raise ValueError(f"Unexpected structured output: type={type(out).__name__}, content={out!r}")
+
+    # LLMには縮小画像の座標系で回答させているため、返ってきた各boxを決定的に元画像座標へ
+    # スケールバックする（呼び出し元は元画像座標系のboxを前提に後続処理を行うため）。
+    if (scale_sx, scale_sy) != (1.0, 1.0):
+        scaled_matches: list[dict[str, Any]] = []
+        for match in result.get("matches") or []:
+            if isinstance(match, BaseModel):
+                match = match.model_dump()
+            if not isinstance(match, dict):
+                scaled_matches.append(match)
+                continue
+            box = match.get("box")
+            if isinstance(box, BaseModel):
+                box = box.model_dump()
+            if isinstance(box, dict):
+                match = {**match, "box": _scale_box_coords(box, scale_sx, scale_sy)}
+            scaled_matches.append(match)
+        result["matches"] = scaled_matches
+
+    if result.get("matches"):
+        result["contains"] = True
+    return result
 
 
 def _annotate_image_with_agent(
@@ -3755,6 +3953,9 @@ def _annotate_image_with_agent(
     refine_initial_boxes: bool = False,
     use_candidate_guides: bool = True,
     image_detail: str = "original",
+    detection_samples: int = 1,
+    rescue_empty_boxes: bool = True,
+    detection_max_long_side: int = 1536,
 ) -> AnnotationResult:
     """Direct Vision detection flow used by annotate_image_with_llm_red_boxes."""
     del crop_for_verification, crop_margin_px
@@ -3775,13 +3976,45 @@ def _annotate_image_with_agent(
             image_height=height,
         )
 
-    detected = llm_find_phrase_bounding_boxes(
-        llm=llm,
-        image_path=image_path,
-        target_phrases=target_phrases,
-        use_candidate_guides=use_candidate_guides,
-        image_detail=image_detail,
-    )
+    def _detect_once(_: int) -> list[dict[str, Any]]:
+        detected_sample = llm_find_phrase_bounding_boxes(
+            llm=llm,
+            image_path=image_path,
+            target_phrases=target_phrases,
+            use_candidate_guides=use_candidate_guides,
+            image_detail=image_detail,
+            max_long_side=detection_max_long_side,
+        )
+        matches: list[dict[str, Any]] = []
+        for match in detected_sample.get("matches", []):
+            if isinstance(match, BaseModel):
+                match = match.model_dump()
+            if not isinstance(match, dict):
+                continue
+            raw_box = match.get("box", {})
+            if isinstance(raw_box, BaseModel):
+                match["box"] = raw_box.model_dump()
+            matches.append(match)
+        return matches
+
+    detection_samples = max(1, int(detection_samples))
+    if detection_samples > 1:
+        # 複数回検出して多数決+座標中央値で統合し、LLM座標のぶれを平準化する
+        with ThreadPoolExecutor(max_workers=detection_samples) as sample_executor:
+            sample_matches = list(sample_executor.map(_detect_once, range(detection_samples)))
+        consensus = _consensus_matches(sample_matches, width=width, height=height)
+        detected: dict[str, Any] = {"contains": bool(consensus), "matches": consensus}
+        (output_dir / f"{image_path.stem}__detection_samples.json").write_text(
+            json.dumps(
+                {"samples": sample_matches, "consensus": consensus},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+    else:
+        detected = {"matches": _detect_once(0)}
+        detected["contains"] = bool(detected["matches"])
 
     boxes: list[dict[str, int]] = []
     annotation_texts: list[str] = []
@@ -3800,6 +4033,13 @@ def _annotate_image_with_agent(
             match_index=match_index,
         )
         reason = str(match.get("reason", "")).strip()
+        if rescue_empty_boxes and _box_foreground_ratio(image_path, clamped) < 0.003:
+            # ほぼ空白の領域を囲んだボックスは誤検出とみなし、近傍のテキスト行へ救済する
+            rescued = _snap_box_to_foreground_text(image_path, clamped, width, height)
+            if rescued != clamped and _box_foreground_ratio(image_path, rescued) >= 0.003:
+                clamped = rescued
+                rescue_note = "moved from blank area to nearest text"
+                reason = f"{reason}; {rescue_note}" if reason else rescue_note
         if refine_initial_boxes:
             if _should_snap_to_foreground_text(phrase, reason):
                 clamped = _snap_box_to_foreground_text(image_path, clamped, width, height)
@@ -3911,6 +4151,9 @@ def annotate_image_with_llm_red_boxes(
     refine_initial_boxes: bool = False,
     use_candidate_guides: bool = True,
     image_detail: str = "original",
+    detection_samples: int = 1,
+    rescue_empty_boxes: bool = True,
+    detection_max_long_side: int = 1536,
 ) -> AnnotationResult:
     """
     Vision LLMで対象フレーズに対応する領域を1回検出し、赤枠を描画する。
@@ -3936,6 +4179,12 @@ def annotate_image_with_llm_red_boxes(
         verify_once: True の場合のみ、検証と自動修正を1回実行する
         refine_initial_boxes: True の場合のみ、初回検出後の幾何補正を適用する
         use_candidate_guides: True の場合、初回LLM入力画像に候補ガイド枠を重ねる
+        detection_samples: 2以上を指定すると検出を複数回実行し、
+            多数決+座標中央値で統合する（LLM座標のぶれを平準化。既定は1回）
+        rescue_empty_boxes: 検出枠がほぼ空白領域の場合に近傍テキスト行へ救済するか
+        detection_max_long_side: LLMに送る検出用画像の長辺の上限（px）。長辺がこれを超える場合のみ、
+            アスペクト比を維持して縮小してからLLMに送り、LLMにはその縮小画像の座標系で回答させたうえで
+            戻り値を元画像座標へ決定的にスケールバックする（入力解像度正規化。0以下で無効化、既定は1536）
     """
     return _annotate_image_with_agent(
         llm=llm,
@@ -3952,6 +4201,9 @@ def annotate_image_with_llm_red_boxes(
         refine_initial_boxes=refine_initial_boxes,
         use_candidate_guides=use_candidate_guides,
         image_detail=image_detail,
+        detection_samples=detection_samples,
+        rescue_empty_boxes=rescue_empty_boxes,
+        detection_max_long_side=detection_max_long_side,
     )
 
 
