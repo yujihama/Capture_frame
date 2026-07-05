@@ -3,23 +3,31 @@
 LLM呼び出しを伴わない幾何・画像処理ヘルパーのみを対象とする。
 実行方法: python -m unittest discover -s tests -v
 """
+import base64
+import io
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.capture_poc import (  # noqa: E402
+    FindPhraseBoundingBoxesOutput,
     _box_foreground_ratio,
     _clamp_box,
+    _compute_detection_scale,
     _consensus_matches,
     _draw_red_boxes_on_image,
     _is_evidence_request,
     _median_box,
+    _scale_box_coords,
     _snap_box_to_foreground_text,
+    llm_find_phrase_bounding_boxes,
 )
 
 
@@ -191,6 +199,166 @@ class DrawRedBoxesTest(unittest.TestCase):
             boxes = [{"x1": 50, "y1": 50, "x2": 200, "y2": 150}]
             out = _draw_red_boxes_on_image(path, boxes, annotations=["テスト"])
             self.assertEqual(out.size, (500, 400))
+
+
+class ComputeDetectionScaleTest(unittest.TestCase):
+    def test_downscale_when_long_side_exceeds_limit(self):
+        self.assertEqual(_compute_detection_scale(3000, 2000, 1500), (1500, 1000))
+
+    def test_no_resize_when_within_limit(self):
+        self.assertEqual(_compute_detection_scale(1200, 800, 1536), (1200, 800))
+
+    def test_no_resize_when_exactly_at_limit(self):
+        self.assertEqual(_compute_detection_scale(1536, 900, 1536), (1536, 900))
+
+    def test_disabled_when_max_long_side_is_zero_or_negative(self):
+        self.assertEqual(_compute_detection_scale(5000, 3000, 0), (5000, 3000))
+        self.assertEqual(_compute_detection_scale(5000, 3000, -10), (5000, 3000))
+
+    def test_aspect_ratio_is_preserved_for_portrait_image(self):
+        new_w, new_h = _compute_detection_scale(2000, 4000, 1500)
+        self.assertEqual(new_h, 1500)
+        self.assertAlmostEqual(new_w / new_h, 2000 / 4000, places=2)
+
+    def test_never_upscales_small_images(self):
+        self.assertEqual(_compute_detection_scale(500, 300, 1536), (500, 300))
+
+
+class ScaleBoxCoordsTest(unittest.TestCase):
+    def test_scale_up_basic(self):
+        box = {"x1": 100, "y1": 50, "x2": 300, "y2": 200}
+        scaled = _scale_box_coords(box, 2.0, 2.0)
+        self.assertEqual(scaled, {"x1": 200, "y1": 100, "x2": 600, "y2": 400})
+
+    def test_per_axis_scale_factors(self):
+        box = {"x1": 100, "y1": 100, "x2": 200, "y2": 200}
+        scaled = _scale_box_coords(box, 2.0, 3.0)
+        self.assertEqual(scaled, {"x1": 200, "y1": 300, "x2": 400, "y2": 600})
+
+    def test_round_trip_within_one_pixel(self):
+        original = {"x1": 137, "y1": 241, "x2": 985, "y2": 733}
+        width, height = 3000, 2000
+        resized_w, resized_h = _compute_detection_scale(width, height, 1500)
+        sx_down = resized_w / width
+        sy_down = resized_h / height
+        down = _scale_box_coords(original, sx_down, sy_down)
+        sx_up = width / resized_w
+        sy_up = height / resized_h
+        back = _scale_box_coords(down, sx_up, sy_up)
+        for key in ("x1", "y1", "x2", "y2"):
+            self.assertLessEqual(abs(back[key] - original[key]), 1)
+
+
+class LlmFindPhraseBoundingBoxesScalingTest(unittest.TestCase):
+    """入力解像度正規化: LLMに送る画像の縮小と、回答boxの元画像座標へのスケールバックを検証する。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+
+    def _make_image(self, name, size):
+        path = self.dir / name
+        Image.new("RGB", size, (255, 255, 255)).save(path, format="PNG")
+        return path
+
+    @staticmethod
+    def _decode_image_url_size(data_url):
+        _, b64data = data_url.split(",", 1)
+        raw = base64.b64decode(b64data)
+        with Image.open(io.BytesIO(raw)) as im:
+            return im.size
+
+    @staticmethod
+    def _image_contents(messages):
+        content = messages[0].content
+        return [item for item in content if isinstance(item, dict) and item.get("type") == "image_url"]
+
+    def test_large_image_is_downscaled_and_box_is_scaled_back(self):
+        image_path = self._make_image("large.png", (3000, 2000))
+        mock_output = FindPhraseBoundingBoxesOutput(
+            contains=True,
+            matches=[
+                {
+                    "phrase": "total amount",
+                    "box": {"x1": 100, "y1": 100, "x2": 300, "y2": 200},
+                    "reason": "found",
+                    "evidence_role": "direct_value",
+                    "confidence": "high",
+                }
+            ],
+        )
+        with patch("src.capture_poc._invoke_structured_output", return_value=mock_output) as mock_invoke:
+            result = llm_find_phrase_bounding_boxes(
+                llm=object(),
+                image_path=image_path,
+                target_phrases=["total amount"],
+                use_candidate_guides=False,
+                max_long_side=1500,
+            )
+
+        # モックに渡された画像（Image1, Image2どちらも）が縮小後サイズ(長辺1500)であること
+        messages = mock_invoke.call_args[0][2]
+        image_contents = self._image_contents(messages)
+        self.assertEqual(len(image_contents), 2)
+        for item in image_contents:
+            self.assertEqual(self._decode_image_url_size(item["image_url"]["url"]), (1500, 1000))
+
+        # 縮小画像がwork dirに保存されていること
+        work_dir = image_path.parent / ".capture_frame_work"
+        scaled_path = work_dir / f"{image_path.stem}__llm_scaled.png"
+        self.assertTrue(scaled_path.exists())
+        with Image.open(scaled_path) as im:
+            self.assertEqual(im.size, (1500, 1000))
+
+        # スケールメタ情報が書き出されていること
+        meta_path = work_dir / f"{image_path.stem}__llm_scale_meta.json"
+        self.assertTrue(meta_path.exists())
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        self.assertEqual(meta["original_width"], 3000)
+        self.assertEqual(meta["original_height"], 2000)
+        self.assertEqual(meta["resized_width"], 1500)
+        self.assertEqual(meta["resized_height"], 1000)
+        self.assertAlmostEqual(meta["sx"], 2.0)
+        self.assertAlmostEqual(meta["sy"], 2.0)
+
+        # モックが縮小座標系で返したboxが、元画像座標系へ正しくスケールバックされていること
+        box = result["matches"][0]["box"]
+        self.assertEqual(box, {"x1": 200, "y1": 200, "x2": 600, "y2": 400})
+
+    def test_small_image_is_not_resized_or_rescaled(self):
+        image_path = self._make_image("small.png", (800, 600))
+        mock_output = FindPhraseBoundingBoxesOutput(
+            contains=True,
+            matches=[
+                {
+                    "phrase": "total amount",
+                    "box": {"x1": 50, "y1": 60, "x2": 150, "y2": 160},
+                    "reason": "found",
+                    "evidence_role": "direct_value",
+                    "confidence": "high",
+                }
+            ],
+        )
+        with patch("src.capture_poc._invoke_structured_output", return_value=mock_output) as mock_invoke:
+            result = llm_find_phrase_bounding_boxes(
+                llm=object(),
+                image_path=image_path,
+                target_phrases=["total amount"],
+                use_candidate_guides=False,
+                max_long_side=1500,
+            )
+
+        messages = mock_invoke.call_args[0][2]
+        for item in self._image_contents(messages):
+            self.assertEqual(self._decode_image_url_size(item["image_url"]["url"]), (800, 600))
+
+        work_dir = image_path.parent / ".capture_frame_work"
+        self.assertFalse((work_dir / f"{image_path.stem}__llm_scaled.png").exists())
+        self.assertFalse((work_dir / f"{image_path.stem}__llm_scale_meta.json").exists())
+
+        box = result["matches"][0]["box"]
+        self.assertEqual(box, {"x1": 50, "y1": 60, "x2": 150, "y2": 160})
 
 
 if __name__ == "__main__":
